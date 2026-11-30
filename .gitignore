@@ -1,0 +1,13 @@
+*.bak
+*.zip
+patch_*.py
+deploy/
+/index.html
+/sw.js
+/config.js
+/data.js
+/manifest.json
+/icon*
+/apple-touch-icon.png
+/game3d_*
+game-assets-src/

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>스트라이크 던지기 (테스트)</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overscroll-behavior:none}
+#root{max-width:440px;margin:0 auto;position:relative;overflow:hidden}
+canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.pill{background:rgba(0,0,0,.45);border:0.5px solid rgba(255,255,255,.3);border-radius:12px;padding:3px 10px;font-size:11px;line-height:1.2}
+.pill b{display:block;font-size:15px;font-weight:500}
+.big{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:48px;font-weight:800;color:#ffd54a;-webkit-text-stroke:1px #7a4b00;letter-spacing:2px;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1);text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.big.on{opacity:1;transform:scale(1)}
+.msg{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;line-height:1.5;padding:0 12px;color:#e6eeff;text-shadow:0 1px 6px #000;pointer-events:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px 8px 18px}
+.btns button{font-size:12px;padding:8px 10px;border-radius:10px;border:0.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;font-size:13px}
+</style>
+</head>
+<body>
+<div id="root">
+<canvas id="c" width="600" height="1066"></canvas>
+<div class="hud"><div class="pill">속도<b id="spd">-</b></div><div class="pill" style="text-align:right">쓰러뜨린 핀<b id="cnt">0</b></div></div>
+<div class="big" id="big"></div>
+<div class="msg" id="msg"></div>
+<div id="load">불러오는 중...</div>
+</div>
+<div class="btns" id="btns"><button id="b1">정중앙 직선</button><button id="b2">포켓 곡선 (프로)</button><button id="b3">안쪽 곡선</button><button id="b4">거터</button><button id="b5">다시 놓기</button></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),CW=300,CH=533,SC=2;
+const S=300/941,Dc=26,K=209502,CX=470,LW=41.5,HALF=20.75,D0=100;
+const toS=(x,d)=>{const w=K/(Dc+d);return{x:(CX+x/LW*w)*S,y:(610+(w-280)/1.675)*S,w:w*S}};
+const fromS=(sx,sy)=>{const w=280+1.675*(sy/S-610);return{x:(sx/S-CX)/w*LW,d:K/w-Dc}};
+const $=id=>document.getElementById(id),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
+const gauss=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/.707};
+const IMG={};let pins=[],ball,bursts=[],mode='idle',pts=[],drawing=false,gutter=false,gd=0,gside=1,mph=16.5,v0=290,simT=0,last=0,contactX=0,contactS=0,bsx=150,bsy=450,G={xr:0,dr:D0,th:0,hk:0,gx:0,ga:0},firstHit=false;
+let freeze=0,shake=0,flash=0,rollT=0,trail=[];
+
+/* ---------- 소리 (WebAudio, 파일 없이 합성) ---------- */
+let AC=null,NB=null,rollSrc=null,rollG=null,lastTick=0;
+function au(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*1.5,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NB=b}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function rollOn(){if(!au())return;rollOff();rollSrc=AC.createBufferSource();rollSrc.buffer=NB;rollSrc.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=260;rollG=AC.createGain();rollG.gain.value=0;rollSrc.connect(f);f.connect(rollG);rollG.connect(AC.destination);rollSrc.start();rollG.gain.linearRampToValueAtTime(.35,AC.currentTime+.5)}
+function rollOff(){if(rollSrc){try{rollG.gain.linearRampToValueAtTime(0,AC.currentTime+.05);rollSrc.stop(AC.currentTime+.08)}catch(e){}rollSrc=null}}
+function crash(){if(!au())return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=NB;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1700;f.Q.value=.6;const g=AC.createGain();g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t,0,.8);
+const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.35);og.gain.setValueAtTime(.9,t);og.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(og);og.connect(AC.destination);o.start(t);o.stop(t+.45)}
+function tick(){if(!AC)return;const t=AC.currentTime;if(t-lastTick<.03)return;lastTick=t;const s=AC.createBufferSource();s.buffer=NB;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=900+Math.random()*1500;const g=AC.createGain();g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t,Math.random(),.15)}
+
+/* ---------- 초기화 ---------- */
+function mkPins(){pins=[];let n=1;for(let r=0;r<4;r++)for(let i=0;i<=r;i++){pins.push({n:n++,x:(i-r/2)*12,d:720+r*10.39,vx:0,vd:0,r:2.4,m:3.5,down:false,gone:false,hide:false,t:0,ang:0,spin:0,vz:0,dir:1});}}
+function reset(){rollOff();mkPins();mode='idle';pts=[];gutter=false;simT=0;bursts=[];firstHit=false;freeze=0;shake=0;flash=0;trail=[];bsy=toS(0,D0).y;bsx=150;ball={x:0,d:D0,vx:0,vd:0,r:4.25,m:15,n:0,rot:0};$('cnt').textContent=0;$('spd').textContent='-';$('big').classList.remove('on');$('msg').innerHTML='공을 누른 채 위로 짧게 쓸어 올리세요<br>오른쪽에서 시작해 왼쪽으로 꺾으며 쓸면 휘어요'}
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*CW/r.width,y:(e.clientY-r.top)*CH/r.height,t:performance.now()}}
+const limPx=()=>{const s=toS(HALF-4.3,D0),c=toS(0,D0);return s.x-c.x};
+
+/* ---------- 입력: 손가락을 따라 공이 올라오고, 놓으면 튀어나감 ---------- */
+cv.addEventListener('pointerdown',e=>{au();if(mode!=='idle')return;const q=pos(e);if(q.y<CH*.45)return;drawing=true;pts=[q];bsx=cl(q.x,150-limPx(),150+limPx());bsy=toS(0,D0).y;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const q=pos(e);pts.push(q);const y0=toS(0,D0).y;bsx=cl(pts[0].x+(q.x-pts[0].x)*.15,150-limPx(),150+limPx());bsy=cl(y0-(pts[0].y-q.y)*.5,y0-70,y0)});
+cv.addEventListener('pointerup',()=>{if(!drawing)return;drawing=false;const n=pts.length,p0=pts[0],pN=pts[n-1],dy=p0.y-pN.y,dx=pN.x-p0.x;if(n<3||dy<30){$('msg').textContent='위로 조금 더 길게 쓸어 올려 주세요';pts=[];bsy=toS(0,D0).y;return}
+let i=n-1;while(i>0&&pN.t-pts[i].t<110)i--;const seg=pts[i],dt=Math.max(16,pN.t-seg.t),v=Math.hypot(pN.x-seg.x,pN.y-seg.y)/dt;
+const k=Math.max(1,Math.floor(n/3)),a1=Math.atan2(pts[k].x-p0.x,Math.max(1,p0.y-pts[k].y)),a2=Math.atan2(pN.x-pts[n-1-k].x,Math.max(1,pts[n-1-k].y-pN.y)),a=Math.atan2(dx,Math.max(1,dy));
+const th=cl(a*.28,-.16,.16),hk=hookOf(a1,a2),q=fromS(bsx,bsy);
+launch(q.x,Math.max(D0-5,q.d),th,hk,cl(8+v*7.5,9,23))});
+
+/* ---------- 투구 경로 ---------- */
+function xFull(d,g){g=g||G;const u=cl((d-330)/390,0,1);return g.xr+Math.tan(g.th)*(d-g.dr)+g.hk*u*u*u+g.gx*Math.pow(d/700,2)+Math.tan(g.ga)*Math.max(0,d-500)}
+/* 손가락 궤적의 휘어짐(앞 1/3 방향 vs 뒤 1/3 방향) -> 휘는 인치. 살짝만 휘어도 확 꺾이고, 직선이면 0 */
+function hookOf(a1,a2){const d=a2-a1,m=Math.abs(d)<.08?0:d-Math.sign(d)*.08;return cl(m*16,-20,20)}
+function drawPred(){const n=pts.length;if(n<5)return;const p0=pts[0],pN=pts[n-1];if(p0.y-pN.y<20)return;const k=Math.max(1,Math.floor(n/3)),a1=Math.atan2(pts[k].x-p0.x,Math.max(1,p0.y-pts[k].y)),a2=Math.atan2(pN.x-pts[n-1-k].x,Math.max(1,pts[n-1-k].y-pN.y)),a=Math.atan2(pN.x-p0.x,Math.max(1,p0.y-pN.y)),q=fromS(bsx,bsy),g={xr:cl(q.x,-16.4,16.4),dr:Math.max(95,q.d),th:cl(a*.28,-.16,.16),hk:hookOf(a1,a2),gx:0,ga:0};
+ctx.save();ctx.strokeStyle='rgba(255,213,74,.9)';ctx.lineWidth=2;ctx.setLineDash([2,5]);ctx.lineCap='round';ctx.beginPath();let f=1;for(let d=g.dr;d<=720;d+=20){const s=toS(xFull(d,g),d);f?ctx.moveTo(s.x,s.y):ctx.lineTo(s.x,s.y);f=0}ctx.stroke();ctx.restore()}
+function launch(xr,dr,th,hk,m){au();mph=m;v0=m*17.6;const sx=.5+.04*Math.max(0,m-16);G={xr:cl(xr,-(HALF-4.3),HALF-4.3),dr,th,hk,gx:gauss()*sx,ga:gauss()*.5*Math.PI/180};gutter=false;for(let d=dr;d<=690;d+=5){const x=xFull(d);if(Math.abs(x)>HALF){gutter=true;gd=d;gside=x>0?1:-1;break}}
+ball={x:xFull(dr),d:dr,vx:0,vd:0,r:4.25,m:15,n:0,rot:0};mkPins();bursts=[];firstHit=false;mode='roll';simT=0;rollT=0;trail=[];$('spd').textContent=m.toFixed(1)+' mph';$('msg').textContent='';$('big').classList.remove('on');pts=[];rollOn();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+function preset(k){if(mode!=='idle')return;au();const P={s:[0,0,0],p:[16.6,0,-13],i:[8,0,-13],g:[12,.09,-4]}[k];launch(P[0],D0,P[1],P[2],16.5)}
+
+/* ---------- 충돌 물리 ---------- */
+function col(a,b,e){const dx=b.x-a.x,dd=b.d-a.d,dist=Math.hypot(dx,dd),rs=a.r+b.r;if(dist>=rs||dist===0)return;const nx=dx/dist,nd=dd/dist,vn=(b.vx-a.vx)*nx+(b.vd-a.vd)*nd,pen=rs-dist,tm=a.m+b.m;
+a.x-=nx*pen*b.m/tm;a.d-=nd*pen*b.m/tm;b.x+=nx*pen*a.m/tm;b.d+=nd*pen*a.m/tm;if(vn>=0)return;const j=-(1+e)*vn/(1/a.m+1/b.m);a.vx-=j/a.m*nx;a.vd-=j/a.m*nd;b.vx+=j/b.m*nx;b.vd+=j/b.m*nd;
+/* 공에 직접 맞은 핀은 즉시 터지듯 쓰러짐 */
+if(a===ball&&b.n)knock(b,nx,true);else if(b===ball&&a.n)knock(a,-nx,true);
+else if(Math.abs(vn)>13){if(a.n)knock(a,-nx);if(b.n)knock(b,nx)}}
+function knock(p,dir,direct){if(p.down)return;p.down=true;p.r=3.1;p.dir=dir>=0?1:-1;p.vz=(direct?85+Math.random()*50:55+Math.random()*50)+Math.hypot(p.vx,p.vd)*.12;p.z=0;p.spin=(Math.random()<.5?-1:1)*(6+Math.random()*9);p.sp2=(Math.random()<.5?-1:1)*(5+Math.random()*9);p.a2=Math.random()*6;p.ang=p.dir*-.7;
+bursts.push({x:p.x,d:p.d,t:0,life:.35,size:direct?18:12,a:.8});tick();if(direct){shake=Math.max(shake,5)}}
+function step(h){ball.x+=ball.vx*h;ball.d+=ball.vd*h;ball.rot+=Math.hypot(ball.vx,ball.vd)*h/4.25*.35;const f=Math.exp(-.8*h);for(const p of pins){if(p.gone)continue;p.x+=p.vx*h;p.d+=p.vd*h;p.vx*=f;p.vd*=f;if(Math.abs(p.x)>32||p.d>840){p.gone=true;p.down=true;p.hide=true}}
+for(const p of pins)if(!p.gone)col(ball,p,.78);for(let i=0;i<10;i++)for(let j=i+1;j<10;j++){const a=pins[i],b=pins[j];if(a.gone||b.gone)continue;col(a,b,.65)}
+for(const p of pins)if(!p.gone&&!p.down&&Math.hypot(p.vx,p.vd)>40)knock(p,p.vx)}
+function finish(){const left=pins.filter(p=>!p.down).map(p=>p.n),dn=10-left.length,big=$('big');big.textContent=gutter?'GUTTER':(dn===10?'STRIKE!':dn+' PINS');big.classList.add('on');
+const x720=contactX+contactS*30,board=20-x720/1.064;
+$('msg').innerHTML=(gutter?'거터볼이에요. 레인 밖으로 나갔어요':('남은 핀: '+(left.length?left.join(' · '):'없음 (스트라이크)')+'<br>휘기 '+Math.abs(G.hk).toFixed(0)+'인치 · 입사각 '+(-Math.atan(contactS)*180/Math.PI).toFixed(1)+'도 · 도착 보드 '+board.toFixed(1)))+'<br>아래 "다시 놓기"를 눌러요';mode='done';if(dn===10&&!gutter){shake=6;flash=.35;try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}}
+
+/* ---------- 그리기 ---------- */
+const PC={};
+function pinSprite(w,h){const k=Math.round(w*10)+'x'+Math.round(h*10);if(PC[k])return PC[k];const W=Math.max(2,Math.ceil(w*SC)),H=Math.max(2,Math.ceil(h*SC)),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(IMG.pin,0,0,W,H);g.globalCompositeOperation='source-atop';
+let a=g.createLinearGradient(0,0,0,H);a.addColorStop(0,'rgba(255,235,200,.10)');a.addColorStop(.55,'rgba(0,0,0,0)');a.addColorStop(1,'rgba(50,25,0,.55)');g.fillStyle=a;g.fillRect(0,0,W,H);
+let b=g.createLinearGradient(0,0,W,0);b.addColorStop(0,'rgba(0,0,0,0)');b.addColorStop(.55,'rgba(0,0,0,0)');b.addColorStop(1,'rgba(0,10,40,.4)');g.fillStyle=b;g.fillRect(0,0,W,H);return PC[k]=c}
+function ell(x,y,rx,ry,col){ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()}
+function drawBall(x,y,r,rot,air){const cy=y-r*.85-(air||0);
+ell(x+r*.12,y+r*.1,r*1.15,r*.28,'rgba(0,0,0,'+(.38-Math.min(.2,(air||0)/40))+')');ell(x,y+r*.05,r*.7,r*.16,'rgba(0,0,0,.45)');
+const body=(yc)=>{ctx.beginPath();ctx.arc(x,yc,r,0,7);ctx.clip();ctx.translate(x,yc);ctx.rotate(rot);ctx.drawImage(IMG.ball,-r*1.02,-r*1.02,r*2.04,r*2.04);ctx.rotate(-rot);const g=ctx.createRadialGradient(-r*.35,-r*.4,r*.08,0,0,r*1.05);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,8,40,.55)');ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2)};
+/* 바닥 반사: 접지선 기준으로 뒤집어 납작하게 */
+ctx.save();ctx.globalAlpha=.2;ctx.translate(0,y);ctx.scale(1,-.45);ctx.translate(0,-y);body(cy);ctx.restore();
+ctx.save();body(cy);ctx.restore()}
+function drawPin(p,alpha){const s=toS(p.x,p.d),h=15/LW*s.w,w=h*.36;ctx.save();ctx.globalAlpha=alpha;
+if(!p.down){const sp=pinSprite(w,h),sy=s.y+h*.02;
+ctx.save();ctx.globalAlpha=alpha*.22;ctx.translate(s.x,sy);ctx.scale(1,-.6);ctx.drawImage(sp,0,sp.height*.5,sp.width,sp.height*.5,-w/2,-h*.5,w,h*.5);ctx.restore();
+ell(s.x+w*.2,sy,w*1.0,w*.2,'rgba(0,0,0,.22)');ell(s.x,sy,w*.52,w*.12,'rgba(0,0,0,.6)');
+ctx.drawImage(sp,s.x-w/2,sy-h,w,h)}
+else{const lift=p.z/LW*s.w,L=h*1.25;ell(s.x+w*.2,s.y,w*(1-Math.min(.4,lift/h*.2)),w*.2,'rgba(0,0,0,'+(.3-Math.min(.2,lift/h*.15))+')');ctx.translate(s.x,s.y-h*.35-lift);ctx.rotate(p.ang);ctx.scale((p.dir>=0?1:-1)*(.35+.65*Math.abs(Math.cos(p.a2))),1);ctx.drawImage(IMG.fly,-L/2,-L/2,L,L)}
+ctx.restore()}
+function drawBurst(b){const s=toS(b.x,b.d),sz=b.size/LW*s.w,k=b.t/b.life,a=b.a*(1-k);if(a<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;const q=sz*(.5+.9*k);ctx.drawImage(IMG.burst,s.x-q/2,s.y-q*.55,q,q);ctx.restore()}
+
+function frame(now){const real=cl((now-last)/1000,0,.033);last=now;ctx.setTransform(SC,0,0,SC,0,0);let z=1,ts=1;
+if(freeze>0){freeze-=real}
+else{
+if(mode==='roll'){rollT+=real;const dt=real*ts,ramp=.4+.6*sm(rollT/.7);ball.d+=v0*dt*ramp;ball.rot+=v0*dt*ramp/4.25*.35*(G.hk>=0?1:-1);
+if(gutter&&ball.d>=gd)ball.x=gside*(HALF+2.4);else ball.x=xFull(ball.d);
+const sp=toS(ball.x,ball.d);trail.push({x:sp.x,y:sp.y,w:sp.w});if(trail.length>14)trail.shift();
+if(!gutter&&ball.d>=690){contactX=xFull(690);contactS=(xFull(690)-xFull(650))/40;const th=Math.atan(contactS);ball.vx=v0*Math.sin(th);ball.vd=v0*Math.cos(th);ball.d=690;ball.x=contactX;mode='sim';simT=0;rollOff()}
+else if(gutter&&ball.d>800){contactX=0;contactS=0;mode='sim';simT=0;ball.vx=0;ball.vd=0;ball.d=900;rollOff()}}
+if(mode==='sim'){ts=1;const dt=real*ts;simT+=dt;
+if(!firstHit&&!gutter){firstHit=true;bursts.push({x:contactX,d:722,t:0,life:.8,size:40,a:1});shake=9;flash=.65;crash();try{navigator.vibrate&&navigator.vibrate([45,30,25])}catch(e){}}
+const n=Math.ceil(dt/(1/240));for(let i=0;i<n;i++)step(dt/n);if(simT>3.2)finish()}
+for(const p of pins)if(p.down){const dt=real*ts;p.t+=dt;p.z+=p.vz*dt;p.vz-=386*dt;const air=p.z>0.1;if(p.z<0){p.z=0;if(Math.abs(p.vz)>40){p.vz=-p.vz*.35;p.spin*=.7;p.sp2*=.7}else p.vz=0}const k=air?1:.35;p.ang+=p.spin*dt*k;p.a2+=p.sp2*dt*k}
+for(const b of bursts)b.t+=real*ts;bursts=bursts.filter(b=>b.t<b.life)}
+shake=Math.max(0,shake-real*22);flash=Math.max(0,flash-real*2.2);
+$('cnt').textContent=pins.filter(p=>p.down).length;
+if(mode==='roll')z=1+1.5*sm((ball.d-380)/310);else if(mode==='sim')z=1+1.5*(1-sm((simT-1.4)/.9));
+const c0=toS(0,740),jx=shake?(Math.random()-.5)*shake:0,jy=shake?(Math.random()-.5)*shake:0,wob=mode==='roll'?Math.sin(rollT*38)*.18*Math.min(1,rollT*3):0;
+ctx.save();ctx.translate(150+jx+wob,c0.y+jy);ctx.scale(z,z);ctx.translate(-150,-c0.y);
+ctx.drawImage(IMG.lane,0,0,CW,CH);
+if(mode==='roll'){for(let i=0;i<trail.length;i++){const t=trail[i],a=i/trail.length*.16,r=4.25/LW*t.w;ell(t.x,t.y+r*.1,r*.9,r*.22,'rgba(120,180,255,'+a+')')}}
+const fade=mode==='sim'?cl((3.2-simT)/.6,0,1):(mode==='done'?0:1);
+const objs=[];pins.forEach(p=>{if(!p.hide)objs.push({d:p.d,pin:p})});if(mode!=='done'&&ball.d<790)objs.push({d:ball.d,ball:true});objs.sort((a,b)=>b.d-a.d);
+for(const o of objs){if(o.pin){const a=o.pin.down?fade:1;if(a>0)drawPin(o.pin,a)}else{let s,air=0;if(mode==='idle'){s={x:bsx,y:toS(0,D0).y,w:toS(0,D0).w};air=toS(0,D0).y-bsy}else s=toS(ball.x,ball.d);const r=4.25/LW*s.w;drawBall(s.x,s.y,r,mode==='idle'?(drawing?air/12:0):ball.rot,air)}}
+for(const b of bursts)drawBurst(b);
+ctx.restore();
+if(flash>0){ctx.save();ctx.globalAlpha=flash*.6;ctx.fillStyle='#fff';ctx.fillRect(0,0,CW,CH);ctx.restore()}
+if(mode==='idle'){if(drawing&&pts.length>1){ctx.save();ctx.strokeStyle='rgba(255,213,74,.8)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.restore();drawPred()}
+else if(!drawing){ctx.save();ctx.strokeStyle='rgba(255,213,74,.75)';ctx.lineWidth=2.5;ctx.setLineDash([2,8]);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(215,395);ctx.quadraticCurveTo(205,340,168,312);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,213,74,.9)';ctx.beginPath();ctx.moveTo(160,307);ctx.lineTo(175,306);ctx.lineTo(170,320);ctx.fill();ctx.restore()}}
+requestAnimationFrame(frame)}
+function loadAll(){const names={lane:'game/lane.jpg',pin:'game/pin.png',fly:'game/pin_fly.png',ball:'game/ball.png',burst:'game/burst.png'};return Promise.all(Object.entries(names).map(([k,u])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{IMG[k]=i;ok()};i.onerror=()=>no(u);i.src=u})))}
+$('b1').onclick=()=>preset('s');$('b2').onclick=()=>preset('p');$('b3').onclick=()=>preset('i');$('b4').onclick=()=>preset('g');$('b5').onclick=reset;
+loadAll().then(()=>{$('load').style.display='none';reset();requestAnimationFrame(t=>{last=t;frame(t)})}).catch(u=>{$('load').textContent='이미지를 불러오지 못했어요: '+u});
+</script>
+</body>
+</html>

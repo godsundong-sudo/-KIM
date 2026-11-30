@@ -1,0 +1,1693 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2e59">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="볼링테스트">
+<title>[테스트] 볼링 기록지</title>
+<style>
+:root{--navy:#0b2e59;--blue:#1a56db;--bg:#eef2f8;--card:#fff;--line:#cfd8e6;--tx:#111827;--mut:#5b6678;--zebra:#e8f0fe;--soft:#f3f6fb;--king:#f4cccc;--win:#0a8f3c;--lose:#d11a2a;--warn:#b45f06}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px}
+header h1{font-size:16px;margin:0;flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:11px;padding:3px 9px;border-radius:99px;background:#ffffff2e;color:#fff;white-space:nowrap}
+.badge.on{background:#16a34a}
+header button.b{background:#ffffff2e;color:#fff;border-color:#ffffff40;padding:5px 9px;font-size:15px}
+main{padding:12px;max-width:780px;margin:0 auto}
+main.gm{padding:0;max-width:none}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--navy);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:15px 0 14px;font-size:14px;font-weight:700;font-family:inherit}
+nav button.on{color:var(--blue)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;padding:12px;margin-bottom:14px}
+.card h2{margin:-12px -12px 10px;background:var(--navy);color:#fff;text-align:center;font-size:16px;font-weight:800;padding:11px 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input,button{font-family:inherit}
+select,input,button.b{background:#fff;color:var(--tx);border:1px solid #b8c3d6;border-radius:8px;padding:9px 11px;font-size:16px}
+select{max-width:100%;font-weight:700;background:var(--soft)}
+button.b{cursor:pointer;font-weight:600}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
+button.dng{color:var(--lose)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{background:var(--blue);color:#fff;font-weight:700;text-align:center;padding:8px 5px;font-size:13px;white-space:nowrap}
+td{text-align:center;padding:9px 5px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:nth-child(odd) td{background:var(--zebra)}
+tr[data-act]{cursor:pointer}
+.sc{overflow-x:auto;margin:0 -12px;padding:0 12px}
+.sc table{min-width:430px}
+.sc table.fit{min-width:0;font-size:12.5px}
+.fit th{padding:7px 2px;font-size:12px}
+.fit td{padding:9px 3px}
+.fit td.tier{white-space:normal;line-height:1.25;font-size:12px;min-width:56px;word-break:keep-all}
+.fit td,.fit th{padding-left:2px;padding-right:2px}
+.ms td,.ms th{padding-left:3px;padding-right:3px}.ms td:not(.stk){min-width:28px}.ms .stk{position:sticky;left:0;z-index:1;text-align:left;padding-left:5px;min-width:50px;background:#fff;box-shadow:1px 0 0 var(--line)}.ms th.stk{background:var(--blue)}.ms tr:nth-child(odd) td.stk{background:var(--zebra)}
+.tg{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px;align-items:baseline;padding:3px 0}.tg.th{font-size:11px;color:var(--mut);padding-bottom:2px;border-bottom:1px solid var(--line);margin-bottom:2px}.tg .te,.tg .tw{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}.tg .tw{min-width:34px}.tg .tn{white-space:nowrap}
+@media(max-width:390px){.tg{column-gap:6px;font-size:13.5px}.tg .tw{min-width:30px}}
+.rc-up{color:#0a8f3c;font-weight:700;font-size:11px}.rc-dn{color:var(--lose);font-weight:700;font-size:11px}.rc-eq{color:var(--mut);font-size:11px}.rc-nw{background:#f5b800;color:#3d2e00;font-size:10px;font-weight:700;padding:0 5px;border-radius:99px}
+.ss{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.ss span{color:var(--mut);font-size:13px}.ss .x{font-style:normal;color:var(--lose);font-size:13px;margin-left:10px;cursor:pointer}
+.ss2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:9px;border-top:1px solid var(--line);font-size:13px}
+.sw{width:38px;height:22px;border-radius:11px;background:#c9ced6;position:relative;cursor:pointer;display:inline-block}.sw i{position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}.sw.on{background:#1e8e4e}.sw.on i{left:18px}
+.pchip{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}.pchip .x{font-style:normal;color:var(--lose);margin-left:6px;cursor:pointer;font-size:12px}.pchip.new{background:var(--soft);border-color:var(--navy);color:var(--navy)}
+.cth{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;min-height:28px}.cts{font-size:12.5px;color:var(--mut);white-space:nowrap}.cts .chev{font-style:normal;margin-left:8px;font-size:13px}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}.pchip{cursor:pointer}.pchip.sel{background:var(--soft);border-color:var(--navy);color:var(--navy);font-weight:700}
+.prow2{display:grid;grid-template-columns:1fr auto 44px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.prow2.ph{font-size:12px;color:var(--mut);border-top:0;padding:4px 0}.prow2 .x{font-style:normal;color:var(--lose);font-size:13px;text-align:right;cursor:pointer}
+.hchip{display:inline-block;background:#fff4d6;color:#7a5a00;border:1px solid #f2c94c;border-radius:99px;font-size:11px;font-weight:700;padding:0 7px;margin-left:6px}.hdrow td{background:#fff4d6!important;color:#7a5a00}
+.tm1{font-size:9px;font-weight:400;color:var(--mut);margin-right:3px}.ms .stk{white-space:nowrap}
+.chkg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chkg .chk{margin:0;display:block;text-align:center;border-radius:10px;padding:9px 1px;font-size:12.5px;white-space:nowrap;border-radius:10px}
+.chkg .chk input{display:none}.chkg .chk .mut{font-size:10.5px;font-weight:400}
+.tm{display:block;font-size:9px;font-weight:400;color:var(--mut);line-height:1.2}.tm.hd{color:#a15c00;font-weight:700}
+.fit tr.king td:first-child{font-size:12px}
+.bd td{font-weight:400}
+.bd td:nth-child(1),.bd td:nth-child(2),.bd td:nth-child(4),.bd td:nth-child(8),.bd td:nth-child(9){font-weight:800}
+.sm{display:none}
+@media(max-width:520px){.lg{display:none}.sm{display:inline}}
+tr.king td{background:var(--king)!important}
+tr.king td:first-child{color:var(--lose)}
+td.tier{font-weight:800}
+td.tier.top{color:var(--lose)}
+td.tier.worst{background:#7f6000!important;color:#ff0000}
+td.hi{color:var(--lose);font-weight:800;text-decoration:underline}
+td.lo{color:var(--blue);font-weight:800;text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 4px;text-align:center}
+.stat b{display:block;font-size:18px;white-space:nowrap;color:var(--navy)}
+.stat span{font-size:12px;color:var(--mut)}
+.W{color:var(--win);font-weight:700}.L{color:var(--lose);font-weight:700}.D{color:var(--warn);font-weight:700}.mut{color:var(--mut)}
+.tag{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--zebra);color:var(--blue);margin-left:4px;font-weight:700}
+.m{padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.m:first-of-type{border-top:0}
+.m .t{display:flex;justify-content:space-between;gap:8px}
+.chk{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);padding:9px 13px;border-radius:99px;margin:0 6px 8px 0;font-weight:600}
+.chk input{width:auto;padding:0}
+.chk.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chk.on .mut{color:#dbe7ff}
+.mask{position:fixed;inset:0;background:#0009;z-index:20;overflow:auto;padding:12px}
+.modal{background:#fff;border-radius:14px;max-width:640px;margin:0 auto;padding:14px}
+.modal h3{margin:0 0 10px;color:var(--navy)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.f label{font-size:12px;color:var(--mut);display:block}
+.f input,.f select{width:100%}
+.pr{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}
+.pr .sx{display:flex;gap:5px;margin-top:6px}
+.pr .sx input{flex:1;min-width:0;padding:9px 2px;text-align:center}
+.bar{height:10px;border-radius:99px;background:var(--lose);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--win)}
+.note{font-size:12.5px;color:var(--mut)}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:inherit}
+.res{background:#fff200;color:var(--lose);font-weight:800;text-align:center;padding:10px;border-radius:8px;margin-top:8px}
+.tiles{display:grid;margin-bottom:8px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.tiles.c5{grid-template-columns:repeat(5,1fr)}
+.tiles.c4{grid-template-columns:repeat(4,1fr)}
+.tile{display:flex;flex-direction:column}
+.tile .h{color:#fff;text-align:center;font-size:11.5px;font-weight:800;line-height:1.25;padding:6px 2px;border-left:1px solid #ffffff40;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.tile:first-child .h{border-left:0}
+.tile .h small{display:block;font-size:8px;opacity:.85;font-weight:700;white-space:nowrap}
+.tile .v{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;font-weight:800;padding:10px 2px;background:var(--soft);color:var(--navy);border-left:1px solid var(--line);white-space:nowrap}
+.tile:first-child .v{border-left:0}
+.tile .v.hl{background:#fff2cc}.tile .v.hg{background:#d9f2e0}
+.wrc{margin-bottom:8px;border-radius:10px;overflow:hidden;border:1px solid #bcd0f5;background:#fff}
+.wrh{background:#1a56db;color:#fff;font-weight:800;font-size:12px;padding:7px 12px;display:flex;justify-content:space-between;align-items:center}
+.wrh.n{background:#0b2e59}.wrh small{font-weight:600;opacity:.8;font-size:11px}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px}
+.sbx{text-align:center;padding:8px 2px;border-radius:8px;background:#e8f0fe;border:1px solid #cfdcf8}
+.sbx small{display:block;font-size:11px;font-weight:800;color:#1a56db}
+.sbx b{display:block;font-size:19px;font-weight:800;color:#0b2e59;margin-top:2px;white-space:nowrap}
+.sbx em{display:block;font-size:9px;font-style:normal;color:#5b74a8}
+.wtwo{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.wbx{border-radius:8px;padding:10px 4px 8px;text-align:center;background:#e8f0fe;border:1px solid #cfdcf8}
+.wt{font-size:11.5px;font-weight:800;color:#0b2e59}
+.wring{width:80px;height:80px;margin:5px auto 3px;position:relative}
+.wring svg{width:80px;height:80px;transform:rotate(-90deg)}
+.wring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+.wwl{font-size:11.5px;font-weight:800;color:#0b2e59}
+.wrg{display:flex;align-items:center;gap:10px;margin:0 10px 10px;padding:9px 11px;border-radius:8px;font-size:12px;font-weight:700;color:#0b2e59;background:#e8f0fe;border:1px solid #cfdcf8}
+.wbar{flex:1;height:7px;background:#fff;border-radius:4px;overflow:hidden}
+.wbar i{display:block;height:100%}
+.wrg b{font-size:15px;font-weight:800}
+.tg{color:#14785a}.tr{color:#c0392b}.tn{color:#5b74a8}
+.sk-tg{stroke:#14785a}.sk-tr{stroke:#c0392b}.sk-tn{stroke:#5b74a8}
+.bg-tg{background:#14785a}.bg-tr{background:#c0392b}.bg-tn{background:#5b74a8}
+.t-blue .h{background:#1a56db}.t-slate .h{background:#3a4a6b}.t-green .h{background:#1b8a6b}
+td.rw{background:#d9f2e0!important;color:var(--win);font-weight:800}
+td.rl2{background:#f9d9d9!important;color:var(--lose);font-weight:800}
+.mt td{padding:8px 2px;font-size:12.5px}
+.mt td:nth-child(7),.mt td:last-child{white-space:nowrap}
+.mt th{font-size:12px;line-height:1.2}
+.mt td:nth-child(6){font-weight:800}
+.mt td.idc{font-weight:700;line-height:1.2}
+.idx{display:block;font-size:10.5px;color:var(--blue);font-weight:800}
+tr.plan td{color:var(--mut)}
+.planbtn{flex:1;min-width:0;white-space:nowrap;font-family:inherit;font-weight:700;font-size:13px;padding:9px 2px;border-radius:8px;cursor:pointer;border:2px solid}
+@media(max-width:350px){.planbtn{font-size:12px}}
+.planbtn.g{background:#e6f6ec;color:#0a6b2e;border-color:#0a8f3c}
+.planbtn.y{background:#fff8db;color:#7a5a00;border-color:#f5b800}
+.planbtn.r{background:#fde8e8;color:#a31622;border-color:#d11a2a}
+.planbtn.g.on{background:#0a8f3c;color:#fff}
+.planbtn.y.on{background:#f5b800;color:#3d2e00}
+.planbtn.r.on{background:#d11a2a;color:#fff}
+.prow,.ph{font-size:13px}
+tr.sel td{background:#fff3c4!important}
+.xp>td{background:#f7f9fd!important;text-align:left!important;white-space:normal!important;padding:10px!important;border-left:4px solid var(--blue)}
+.xh{margin-bottom:6px;font-size:13px}
+.gbtn{display:flex;gap:6px;margin:4px 0 7px}
+.gbtn div{flex:1;text-align:center;padding:6px 0;border-radius:8px;border:1px solid #b8c3d6;background:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.gbtn div small{font-weight:400;color:var(--mut);font-size:11px}
+.gbtn div.on{background:var(--blue);border-color:var(--blue);color:#fff}.gbtn div.on small{color:#dbe7ff}
+.fbox{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
+.fbox.empty{border-style:dashed;text-align:center;font-size:12px;color:var(--mut);padding:14px}
+.fr{display:flex}.fr>div{flex:1;min-width:0;text-align:center;border:1px solid var(--line);background:#fff;padding:3px 0}.fr>div:last-child{flex:1.5}
+.fr.fh>div{border:0;background:none;font-size:11px;color:var(--mut);padding:0}
+.fr .mk{font-size:12px;font-weight:700;white-space:nowrap}.fr .cu{font-size:11px;color:var(--mut);border-top:1px solid #e3e8f0;margin-top:2px;padding-top:1px}
+.fr .x{background:#e6f6ec}.fr .x .mk{color:#0a8f3c}.fr .sp{background:#e8f0fe}.fr .sp .mk{color:var(--blue)}
+.chips{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:700;background:var(--soft);color:var(--mut);padding:3px 9px;border-radius:99px}.chip.g{background:#e6f6ec;color:#0a6b2e}.chip.b{background:#e8f0fe;color:var(--blue)}
+.ph{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft);margin-top:10px}
+.phh{color:var(--navy);font-size:14px}
+label.filebtn{cursor:pointer;display:inline-block;background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:8px;padding:9px 13px;font-size:16px;font-weight:700}label.filebtn.dis{opacity:.5}
+.mem{border-radius:99px;padding:5px 12px;font-size:13px;border:1px solid #b8c3d6;background:#fff;color:var(--mut);cursor:pointer}.mem.on{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
+.prow{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px}.prow.pick{background:#fff8db}.prow.mismatch,.prow.invalid{background:#fde8e8}
+.prow select{max-width:150px}.prow .fr input{width:100%;min-width:0;padding:5px 0;text-align:center;font-size:13px;font-weight:700;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.bd{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}.bd.ok{background:#e6f6ec;color:#0a6b2e;border:1px solid #0a8f3c}.bd.warn{background:#fff8db;color:#7a5a00;border:1px solid #f5b800}.bd.err{background:#fde8e8;color:#a31622;border:1px solid #d11a2a}
+.hero{background:var(--navy);color:#fff;border-radius:10px;padding:12px;margin-bottom:10px}.hero .tag2{background:#f5b800;color:#3d2e00;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-right:8px}.hero .hs{font-size:12px;color:#c9d6ea}.hero .hn{font-size:24px;font-weight:700;margin:6px 0 2px}
+.hero.mv{cursor:pointer}.mvtop{display:flex;justify-content:space-between;align-items:center}.mvp-pt{font-size:15px;font-weight:400;color:#f5d36b}
+.mvpanel{display:none;margin-top:10px;border-top:1px solid rgba(255,255,255,.25);padding-top:8px}.hero.open .mvpanel{display:block}
+.pl{background:rgba(255,255,255,.08);border-radius:8px;margin-bottom:4px;padding:6px 8px}.pl.first{background:rgba(245,184,0,.18)}
+.ph1{display:flex;align-items:center;gap:8px;font-size:14px}.ph1 .n{width:14px;font-size:11px;color:#c9d6ea}.ph1 .nm{flex:1}.ph1 .pt{font-weight:700}
+.pl .plbd{display:none;margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.2)}.pl.on .plbd{display:block}
+.br{display:flex;justify-content:space-between;font-size:12px;color:#dbe7ff;padding:1px 0}.br b{color:#fff}.tie{font-size:11px;color:#f5d36b;margin-top:4px}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}.aw{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px;cursor:pointer}.aw.wide{grid-column:1/-1}.aw.open{border:2px solid var(--blue);padding:8px}
+.at{font-size:12px;font-weight:700;color:var(--blue);line-height:1.2}.at small{display:block;font-size:11px;font-weight:400;color:var(--mut)}.chev{float:right;font-style:normal;font-size:10px;color:var(--mut)}
+.a1{font-size:16px;font-weight:700;margin-top:3px}.a1 span{font-size:13px}.a2{font-size:11px;color:var(--mut);line-height:1.4}
+.aall{margin-top:6px;border-top:1px solid var(--line)}.arow{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:13px;border-bottom:1px solid var(--line)}.arow:last-child{border-bottom:0}.arow.first{background:#eef4ff;border-radius:6px;padding:4px 6px;color:var(--blue)}
+.an{width:12px;font-size:11px;color:var(--mut)}.anm{flex:1;min-width:0}.anm>div{line-height:1.2}.ax{font-size:10px;color:var(--mut)}
+.bs{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px;margin:6px 0}
+.bsh{display:flex;align-items:center;gap:6px;margin-bottom:5px;padding:0 2px;font-size:12px;color:var(--navy)}.bsh small{font-size:11px;color:var(--mut)}
+.bsg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.bsb{border-radius:7px;padding:5px 7px;border:1px solid;min-width:0}
+.bsb .l{font-size:11px;font-weight:700}
+.bsb .v{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2px;font-size:18px;font-weight:700;color:var(--navy)}.bsb .v em{font-style:normal;font-size:12px}
+.bsb .v span{flex-basis:100%;font-size:10px;font-weight:400;color:var(--mut);white-space:nowrap}
+.bsb.a{background:#eaf3ff;border-color:#9bbcf0}.bsb.a .l{color:var(--blue)}
+.bsb.b{background:#fff6dd;border-color:#f0cf7a}.bsb.b .l{color:#8a5a00}
+.bsb.o{background:var(--soft);border-color:#b8c3d6}.bsb.o .l{color:var(--mut)}
+.bsb.n{background:var(--soft);border-color:var(--line)}.bsb.n .l,.bsb.n .v{color:var(--mut)}
+.pg{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:5px}
+.pg.on{border:2px solid var(--blue);padding:7px 9px}
+.pg .nm{font-size:14px;margin-right:8px}
+.pg label.filebtn{padding:6px 12px;font-size:13px}
+label.filebtn.sec{background:#fff;color:var(--tx);border-color:#b8c3d6}
+.bd.gray{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
+.pgc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px}.pgc.dup{border:2px solid #d11a2a;padding:7px 9px}.pgs{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}.prow.dup{background:#fdecea}.pgh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.pgh select{max-width:90px}
+.prow.unnamed{background:#fff8db}.prow.saved{background:#e6f6ec}
+.pbn{border-radius:8px;padding:7px 9px;margin:8px 0 4px;font-size:12px;line-height:1.4}.pbn span{color:var(--mut)}
+.pbn.ok{background:#e6f6ec;border:1px solid #0a8f3c}.pbn.ok b{color:#0a6b2e}
+.pbn.warn{background:#fff8db;border:1px solid #f5b800}.pbn.warn b{color:#7a5a00}
+.sub{font-weight:800;color:var(--navy);margin:10px 0 6px}
+td.r1{background:var(--king)!important;color:var(--lose);font-weight:800}
+td.rl{background:#9fc5e8!important;font-weight:800}
+</style>
+</head>
+<body>
+<header><h1>🎳 신대방 볼링 기록지</h1><span id="own" class="badge"></span><button class="b" id="sync" title="새로고침">⟳</button><button class="b" id="lock">🔒</button></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="modal"></div>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script>
+/* ============ 데이터 저장소 ============ */
+const KEY = 'bowl_db_v1';
+function seedDB() {
+  return {
+    matches: SEED.matches.map(([id, date, name, place, games]) => ({ id, date, name, place, games })),
+    recs: SEED.recs.split('\n').filter(Boolean).map(l => {
+      const [id, player, team, sc, h] = l.split('|');
+      return { id, player, team, scores: sc ? sc.split(',').map(Number) : [], hdcp: h ? +h : 0 };
+    })
+  };
+}
+/* API_URL(config.js)이 있으면 구글시트 서버 모드, 없으면 이 기기에만 저장하는 체험 모드 */
+const REMOTE = !!API_URL;
+const CACHE_KEY = 'bowl_remote_cache';
+let DB, syncState = REMOTE ? '불러오는 중…' : '체험 모드';
+try { DB = JSON.parse(localStorage.getItem(REMOTE ? CACHE_KEY : KEY)); } catch (e) {}
+if (!DB || !DB.matches) DB = REMOTE ? { matches: [], recs: [], frames: [] } : seedDB();
+const save = () => { try { localStorage.setItem(REMOTE ? CACHE_KEY : KEY, JSON.stringify(DB)); } catch (e) {} };
+
+// 서버 호출. GET은 누구나, POST는 관리자 PIN 필요. (text/plain으로 보내 CORS 사전요청을 피함)
+let ADMIN_PIN = '';
+async function api(body) {
+  // 테스트 주소에서 메인 서버(진짜 시트)로 쓰기를 보내지 않도록 막음. 테스트 전용 서버 주소로 바꾸면 자동으로 풀림
+  if (body && /^test\./.test(location.hostname) && API_URL.includes('AKfycbwulsX') && !['readPhoto', 'ytSearch', 'readPattern'].includes(body.action)) throw new Error('테스트 앱이 아직 메인 서버에 연결돼 있어서 저장·삭제가 막혀 있어요 (진짜 기록 보호).');
+  const res = body
+    ? await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...body, pin: ADMIN_PIN }) })
+    : await fetch(API_URL);
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || '서버 오류');
+  if (j.data) { DB = j.data; save(); }
+  return j;
+}
+async function refresh(quiet) {
+  if (!REMOTE) return;
+  syncState = '불러오는 중…'; if (!quiet) render();
+  try { await api(); syncState = '최신'; } catch (e) { syncState = '오프라인'; }
+  if (!S.seasonTouched) S.season = latestSeason();   // 직접 고르기 전에는 가장 최근 시즌을 보여줌
+  render();
+}
+
+/* ============ 유틸 ============ */
+const h = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const f1 = n => (n == null || isNaN(n)) ? '-' : (Math.round(n * 10) / 10).toFixed(1);
+const f0 = n => (n == null || isNaN(n)) ? '-' : Math.round(n);
+// 시즌 시작일(시즌2부터). 서버의 SEASON_STARTS가 오면 그걸 쓰고, 없으면 2026-10-01 하나
+const seasonStarts = () => (DB.seasons && DB.seasons.length ? DB.seasons : ['2026-10-01']);
+const seasonOf = d => 1 + seasonStarts().filter(x => d >= x).length;
+const latestSeason = () => 1 + seasonStarts().length;
+const TN = { A: 'A팀', B: 'B팀', C: 'C팀', D: 'D팀', R: '기록' };
+const isMul = m => /물빵/.test(m.id);
+// 기록게임: 전원 기록게임 팀이거나, 이름·ID에 '기록'이 있거나, 맞서는 팀이 없는(팀이 1개뿐인) 경기
+const isRecM = (m, byM) => { const rs = (byM && byM[m.id]) || []; return /기록/.test((m.id || '') + (m.name || '')) || rs.every(r => r.team === 'R') || new Set(rs.filter(r => r.team !== 'R').map(r => r.team)).size < 2; };
+const hasScore = v => v != null && v !== '' && !isNaN(v);
+
+/* ---- 프레임 기록: 파싱·점수·통계 (서버 Code.gs와 앱 index.html에 같은 코드를 넣음) ----
+ * 표기: X 스트라이크, / 스페어, - 미스(0), G 거터(0), 1~9 쓰러뜨린 핀
+ * 1~9프레임은 'X' 또는 2글자('9/', '72', 'G/'), 10프레임은 2~3글자('X9/', 'XXX', '9/X', '81')
+ * 스페어 기회 = 한 랙의 2구째를 던진 횟수 (10프레임 보너스 구 포함) */
+function frParse(frames) {
+  if (!frames || frames.length !== 10) return { ok: false, error: '10프레임이 필요합니다.' };
+  const rolls = [], per = [];
+  let strikes = 0, spares = 0, chances = 0;
+  for (let i = 0; i < 10; i++) {
+    const s = String(frames[i] == null ? '' : frames[i]).toUpperCase().split(' ').join('');
+    if (!s) return { ok: false, error: (i + 1) + '프레임이 비어 있습니다.' };
+    let prev = null, n = 0;
+    for (let k = 0; k < s.length; k++) {
+      const ch = s.charAt(k);
+      let v;
+      if (ch === 'X') {
+        if (prev !== null) return { ok: false, error: (i + 1) + '프레임: X 위치가 맞지 않습니다.' };
+        v = 10; strikes++;
+      } else if (ch === '/') {
+        if (prev === null) return { ok: false, error: (i + 1) + '프레임: / 위치가 맞지 않습니다.' };
+        v = 10 - prev; spares++; chances++; prev = null;
+      } else if (ch === '-' || ch === 'G' || ch === '0') {
+        v = 0;
+      } else if (ch >= '1' && ch <= '9') {
+        v = Number(ch);
+      } else {
+        return { ok: false, error: (i + 1) + '프레임: 알 수 없는 기호 ' + ch };
+      }
+      if (ch !== 'X' && ch !== '/') {
+        if (prev === null) prev = v;
+        else { if (prev + v > 9) return { ok: false, error: (i + 1) + '프레임: 핀 수가 10을 넘습니다.' }; chances++; prev = null; }
+      }
+      rolls.push(v); n++;
+    }
+    if (i < 9) {
+      if (!(s === 'X' || (n === 2 && prev === null && s.charAt(0) !== 'X'))) return { ok: false, error: (i + 1) + '프레임 형식이 맞지 않습니다.' };
+    } else {
+      const first = s.charAt(0), second = s.charAt(1);
+      const okOpen = n === 2 && prev === null && first !== 'X' && second !== '/';
+      const okThree = n === 3 && (first === 'X' || second === '/');
+      if (!(okOpen || okThree)) return { ok: false, error: '10프레임 형식이 맞지 않습니다.' };
+    }
+    per.push(n);
+  }
+  return { ok: true, rolls: rolls, per: per, strikes: strikes, spares: spares, chances: chances };
+}
+
+function frScore(p) {
+  const r = p.rolls;
+  let total = 0, idx = 0;
+  const cum = [];
+  for (let i = 0; i < 10; i++) {
+    const a = r[idx];
+    if (i < 9) {
+      if (a === 10) total += 10 + r[idx + 1] + r[idx + 2];
+      else if (a + r[idx + 1] === 10) total += 10 + r[idx + 2];
+      else total += a + r[idx + 1];
+    } else {
+      for (let k = idx; k < r.length; k++) total += r[k];
+    }
+    cum.push(total);
+    idx += p.per[i];
+  }
+  return { total: total, cum: cum };
+}
+
+// 한 게임의 프레임 문자열 배열 -> {ok, error, total, cum, strikes, spares, chances}
+function frEval(frames) {
+  const p = frParse(frames);
+  if (!p.ok) return p;
+  const s = frScore(p);
+  return { ok: true, total: s.total, cum: s.cum, strikes: p.strikes, spares: p.spares, chances: p.chances };
+}
+
+/* ============ 프레임 기록 도우미 ============ */
+const PHOTO_EDGE = typeof PHOTO_MAX_EDGE !== 'undefined' ? PHOTO_MAX_EDGE : 2000;   // 사진을 이 크기로 줄여 보내면 인식 요금이 줄어듦
+const STRIKE_MIN = typeof STRIKE_MIN_GAMES !== 'undefined' ? STRIKE_MIN_GAMES : 10;  // 스트라이크왕 최소 게임 수
+const SPARE_MIN = typeof SPARE_MIN_CHANCES !== 'undefined' ? SPARE_MIN_CHANCES : 15;  // 스페어왕 최소 기회 수
+const frameOf = (id, player, game) => (DB.frames || []).find(x => x.id === id && x.player === player && x.game === game);
+// 프레임 10칸 표시 (읽기 전용): 투구 기호 + 누적 점수. 스트라이크 칸은 초록, 스페어 칸은 파랑
+function frameStrip(f) {
+  const ev = frEval(f), cum = ev.ok ? ev.cum : [];
+  const head = `<div class="fr fh">${f.map((_, i) => `<div>${i + 1}</div>`).join('')}</div>`;
+  return head + `<div class="fr">${f.map((m, i) => `<div class="${String(m).charAt(0) === 'X' ? 'x' : String(m).charAt(1) === '/' ? 'sp' : ''}"><div class="mk">${h(String(m).split('').join(' '))}</div><div class="cu">${cum[i] == null ? '' : cum[i]}</div></div>`).join('')}</div>`;
+}
+// 오픈 프레임 = 스트라이크도 스페어도 아닌 프레임
+const frameOpens = f => f.filter(m => String(m).charAt(0) !== 'X' && String(m).charAt(1) !== '/').length;
+const frameChips = f => { const e = frEval(f); return e.ok ? `<span class="chip g">스트라이크 ${e.strikes}</span><span class="chip b">스페어 ${e.spares}</span><span class="chip">오픈 ${frameOpens(f)}</span>` : ''; };
+
+/* ============ 통계 계산 ============ */
+function calc(season, cut) {   // cut = { date, inclusive }: 이 날짜 직전(또는 그날 포함)까지의 기록만으로 계산
+  const byM = {};
+  DB.recs.forEach(r => (byM[r.id] ||= []).push(r));
+  const ms = DB.matches.map((m, i) => ({ ...m, idx: i }))
+    .filter(m => season === 'all' || seasonOf(m.date) === +season)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.idx - b.idx);
+  if (cut) { const keep = ms.filter(m => cut.inclusive ? m.date <= cut.date : m.date < cut.date); ms.length = 0; ms.push(...keep); }
+  const P = {}, info = {};
+  const get = n => P[n] ||= { name: n, games: [], matches: [], mw: 0, ml: 0, md: 0, gw: 0, gl: 0, gd: 0, mates: {}, opps: {} };
+  const bump = (o, k, res) => { const x = o[k] ||= { w: 0, l: 0, d: 0 }; x[res.toLowerCase()]++; };
+
+  ms.forEach(m => {
+    const rs = byM[m.id] || [];
+    rs.forEach(r => r.scores.forEach((s, g) => { if (hasScore(s)) get(r.player).games.push({ mid: m.id, date: m.date, g, s: +s }); }));
+    const comp = rs.filter(r => r.team !== 'R');
+    const teams = [...new Set(comp.map(r => r.team))];
+    if (teams.length < 2) return;
+    const maxG = Math.max(0, ...comp.map(r => r.scores.length));
+    const gameRes = [], wins = {};
+    teams.forEach(t => wins[t] = 0);
+    for (let g = 0; g < maxG; g++) {
+      const tot = {}, cnt = {};
+      comp.forEach(r => { const s = r.scores[g]; if (hasScore(s)) { tot[r.team] = (tot[r.team] || 0) + +s + (+r.hdcp || 0); cnt[r.team] = (cnt[r.team] || 0) + 1; } });
+      if (Object.keys(tot).length < teams.length) continue;
+      const same = new Set(Object.values(cnt)).size === 1;
+      const val = t => same ? tot[t] : tot[t] / cnt[t];
+      const best = Math.max(...teams.map(val));
+      const win = teams.filter(t => Math.abs(val(t) - best) < 1e-9);
+      const res = {};
+      teams.forEach(t => res[t] = win.length === teams.length ? 'D' : win.includes(t) ? 'W' : 'L');
+      if (win.length < teams.length && win.length === 1) wins[win[0]]++;
+      gameRes.push({ g, tot, res });
+    }
+    const mx = Math.max(...Object.values(wins)), top = teams.filter(t => wins[t] === mx);
+    const mres = {};
+    teams.forEach(t => mres[t] = top.length === teams.length ? 'D' : top.includes(t) ? (top.length === 1 ? 'W' : 'D') : 'L');
+    info[m.id] = { teams, gameRes, wins, mres };
+    if (isMul(m)) return;   // 물빵은 결과만 계산해 보여주고 승패 전적에는 넣지 않음
+
+    const seen = new Set();
+    comp.forEach(r => {
+      if (!r.scores.some(hasScore) || seen.has(r.player)) return;
+      seen.add(r.player);
+      const p = get(r.player), mr = mres[r.team];
+      p.matches.push({ mid: m.id, date: m.date, team: r.team, res: mr });
+      p['m' + mr.toLowerCase()]++;
+    });
+    gameRes.forEach(gr => comp.forEach(r => {
+      if (!hasScore(r.scores[gr.g])) return;
+      const res = gr.res[r.team], p = get(r.player);
+      p['g' + res.toLowerCase()]++;
+      comp.forEach(o => {
+        if (o === r || !hasScore(o.scores[gr.g])) return;
+        bump(o.team === r.team ? p.mates : p.opps, o.player, res);
+      });
+    }));
+  });
+
+  Object.values(P).forEach(p => {
+    const sc = p.games.map(x => x.s), n = sc.length;
+    p.n = n; p.avg = n ? sc.reduce((a, b) => a + b, 0) / n : null;
+    p.hi = n ? Math.max(...sc) : null; p.lo = n ? Math.min(...sc) : null;
+    p.last = n ? sc[n - 1] : null;
+    const r20 = sc.slice(-20); p.avg20 = r20.length ? r20.reduce((a, b) => a + b, 0) / r20.length : null;
+    const gt = p.gw + p.gl; p.gwr = gt ? p.gw / gt : null;
+  });
+  return { P, info, ms, byM };
+}
+
+/* ============ 상태 ============ */
+const S = { awOpen: {}, mvpPl: {}, mvpOpen: true, tab: 'sum', season: 2, player: null, open: null, owner: false, draft: null,
+  sel: new Set(['김선동', '이승준', '장준혁', '송원식', '민정훈', '이동현']), plan: 0, sumDate: '', photo: null, pOpen: null, pGame: null };
+// 시즌별 선수 명단: DB.sroster[시즌] = { list: [이 시즌 선수], norank: [순위 제외] }. 명단이 없는 시즌은 예전 방식(전체 공통 숨김·순위 제외)을 따름
+const srOf = s => (DB.sroster || {})[s] || null;
+const hidIn = (n, s) => { const r = srOf(s); return r ? !r.list.includes(n) : (DB.hidden || []).includes(n); };
+const nrIn = (n, s) => { const r = srOf(s); return r ? r.norank.includes(n) : (DB.norank || []).includes(n); };
+const allSeasons = () => Array.from({ length: latestSeason() }, (_, i) => i + 1);
+// 전체 보기: 모든 시즌에서 삭제(또는 순위 제외)된 선수만 뺌
+const isHid = (n, s = S.season) => s === 'all' ? allSeasons().every(x => hidIn(n, x)) : hidIn(n, +s);
+const isNoRank = (n, s = S.season) => s === 'all' ? allSeasons().every(x => hidIn(n, x) || nrIn(n, x)) : nrIn(n, +s);
+const roster = () => [...new Set(DB.recs.map(r => r.player))].filter(n => n !== '게스트' && !(DB.hidden || []).includes(n)).sort();   // 개인전적 등: 기록이 있는 선수 전체
+const rosterAll = () => [...new Set([...roster(), ...(DB.players || [])])].filter(n => n !== '게스트' && !isHid(n, latestSeason())).sort();   // 팀짜기·경기등록: 현재 시즌 선수
+
+/* ============ 화면: 요약 ============ */
+const seasonSel = () => {
+  if (S.season !== 'all' && +S.season > latestSeason()) S.season = latestSeason();
+  const opts = Array.from({ length: latestSeason() }, (_, i) => latestSeason() - i);
+  return `<select data-bind="season">${opts.map(n => `<option value="${n}" ${S.season == n ? 'selected' : ''}>Season ${n}</option>`).join('')}<option value="all" ${S.season == 'all' ? 'selected' : ''}>전체</option></select>`;
+};
+const dayBefore = d => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); };
+// 관리자 카드 접기/펴기 (기본은 접힘)
+const cardHead = (k, title, sum) => `<div class="cth" data-act="cardtoggle" data-v="${k}"><h2 style="margin:0">${title} <span class="hchip">관리자</span></h2><span class="cts">${h(sum)}<i class="chev">${S.openCard === k ? '▴' : '▾'}</i></span></div>`;
+// 시즌별 선수 명단 (저장된 게 없으면 그 시즌에 기록이 있는 선수로 시작)
+function seasonRoster(s) {
+  const r = srOf(s); if (r) return { list: r.list.slice(), norank: r.norank.slice(), saved: true };
+  const dateOf = {}; DB.matches.forEach(m => dateOf[m.id] = m.date);
+  const set = new Set(DB.recs.filter(x => dateOf[x.id] && seasonOf(dateOf[x.id]) === +s && x.scores.some(hasScore)).map(x => x.player));
+  if (+s === latestSeason()) (DB.players || []).forEach(n => set.add(n));
+  const list = [...set].filter(n => n !== '게스트' && !(DB.hidden || []).includes(n)).sort();
+  return { list, norank: list.filter(n => (DB.norank || []).includes(n)), saved: false };
+}
+const knownNames = () => [...new Set([...DB.recs.map(r => r.player), ...(DB.players || []), ...Object.values(DB.sroster || {}).flatMap(r => r.list)])].filter(n => n !== '게스트').sort();
+// 관리자 전용 선수 관리 카드: 시즌별 선수 추가·삭제, 순위 포함 여부 (경기 기록은 시트에 그대로 남음)
+function playerCard() {
+  if (!S.owner) return '';
+  const s = +(S.rsSeason || latestSeason()), R = seasonRoster(s), open = S.openCard === 'player';
+  let o = `<div class="card">${cardHead('player', '선수 관리', `Season ${s} · ${R.list.length}명`)}`;
+  if (open) {
+    const gc = {}, dateOf = {}; DB.matches.forEach(m => dateOf[m.id] = m.date);
+    DB.recs.forEach(r => { if (dateOf[r.id] && seasonOf(dateOf[r.id]) === s) gc[r.player] = (gc[r.player] || 0) + r.scores.filter(hasScore).length; });
+    const chips = allSeasons().reverse().map(n => `<span class="pchip ${n === s ? 'sel' : ''}" data-act="rsseason" data-v="${n}">Season ${n}</span>`).join('');
+    const rows = R.list.map(n => { const on = !R.norank.includes(n); return `<div class="prow2"><span><b>${h(n)}</b> <span class="mut">${gc[n] ? gc[n] + '게임' : '기록 없음'}</span></span><span class="sw ${on ? 'on' : ''}" data-act="rsrank" data-v="${h(n)}" role="switch" aria-checked="${on}" aria-label="${h(n)} 순위 포함"><i></i></span><i class="x" data-act="rsdel" data-v="${h(n)}">삭제</i></div>`; }).join('');
+    const cand = knownNames().filter(n => !R.list.includes(n));
+    const pick = S.rsPick || '';
+    o += `<div class="pchips">${chips}</div>
+    <div class="prow2 ph"><span>Season ${s} 선수 ${R.list.length}명</span><span>순위 포함</span><span></span></div>${rows || '<div class="mut" style="padding:8px 0">이 시즌 선수가 없어요</div>'}
+    <div class="ss2"><select data-bind="rsPick" ${S.busy ? 'disabled' : ''}><option value="">선수 추가…</option>${cand.map(n => `<option value="${h(n)}" ${pick === n ? 'selected' : ''}>${h(n)}</option>`).join('')}<option value="__new" ${pick === '__new' ? 'selected' : ''}>＋ 새 선수 이름 입력</option></select>${pick === '__new' ? `<input type="text" id="rsNew" maxlength="20" placeholder="새 선수 이름" ${S.busy ? 'disabled' : ''}>` : ''}<button class="b pri" data-act="rsadd" ${S.busy ? 'disabled' : ''}>추가</button></div>
+    <div class="note">스위치를 끄면 이 시즌 순위표 맨 아래로 내려가고 시즌 MVP에서 빠져요. 삭제하면 이 시즌 순위·MVP·팀짜기에서 빠지고, 시트의 경기 기록과 개인전적은 그대로예요. 다시 추가하면 돌아와요. 전체 보기는 모든 시즌에서 빠진 선수만 빠져요.</div>`;
+  }
+  return o + '</div>';
+}
+// 시즌 명단 저장 (extra: 전체 선수 목록 players/hidden도 같이 바꿀 때)
+async function rosterSave(season, list, norank, extra) {
+  if (S.busy) return;
+  S.busy = true; render();
+  try {
+    if (REMOTE) await api({ action: 'saveRoster', season, list, norank, ...(extra || {}) });
+    else { DB.sroster = { ...(DB.sroster || {}), [season]: { list, norank } }; if (extra) Object.assign(DB, extra); save(); }
+  } catch (e) { alert(e.message); }
+  S.busy = false; render();
+}
+// 관리자 전용 시즌 설정 카드 (통합요약 맨 위)
+function seasonCard() {
+  if (!S.owner) return '';
+  const st = seasonStarts(), L = latestSeason();
+  const range = n => n === 1 ? `~ ${dayBefore(st[0])}` : n === L ? `${st[n - 2]} 시작` : `${st[n - 2]} ~ ${dayBefore(st[n - 1])}`;
+  const rows = Array.from({ length: L }, (_, i) => L - i).map(n => `<div class="ss"><b>Season ${n}</b><div><span>${range(n)}</span>${n === L && n > 2 ? '<i class="x" data-act="seasondel">삭제</i>' : ''}</div></div>`).join('');
+  const head = cardHead('season', '시즌 설정', `Season ${L} · ${st[L - 2]} 시작`);
+  if (S.openCard !== 'season') return `<div class="card">${head}</div>`;
+  return `<div class="card">${head}${rows}
+  <div class="ss2"><span>새 시즌 시작일</span><input type="date" id="newSeason" value="${S.newSeason || ''}" ${S.busy ? 'disabled' : ''}><button class="b pri" data-act="seasonadd" ${S.busy ? 'disabled' : ''}>Season ${L + 1} 추가</button></div>
+  <div class="note">끝나는 날은 다음 시즌 시작 전날로 자동 계산돼요. 가장 마지막 시즌만 삭제할 수 있고, 지우면 그 기간 경기는 이전 시즌으로 돌아가요.</div></div>`;
+}
+async function seasonSave(starts) {
+  if (S.busy) return;
+  S.busy = true; render();
+  try {
+    if (REMOTE) await api({ action: 'saveSeasons', starts });
+    else { DB.seasons = starts; save(); }
+  } catch (e) { alert(e.message); }
+  S.busy = false; render();
+}
+
+/* ---- 차트 (SVG, 구글시트 차트처럼 값·날짜 표시) ---- */
+const mdLabel = d => { const [, m, dd] = d.split('-'); return +m + '.' + +dd; };
+
+// 꺾은선: 최근 게임별 점수(날짜 표시) + 평균 에버선
+function lineChart(games, avg) {
+  if (!games.length) return '<div class="note">기록 없음</div>';
+  const W = 380, H = 275, L = 34, R = 14, T = 36, B = 64, pw = W - L - R, ph = H - T - B, n = games.length;
+  const vals = games.map(g => g.s);
+  const mn = Math.floor((Math.min(...vals, avg) - 15) / 25) * 25, mx = Math.ceil((Math.max(...vals, avg) + 15) / 25) * 25;
+  const X = i => L + 8 + (n === 1 ? (pw - 16) / 2 : (pw - 16) * i / (n - 1)), Y = v => T + ph - (v - mn) / (mx - mn) * ph;
+  let s = '';
+  for (let v = mn; v <= mx; v += 25) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e8f0"/><text x="${L - 5}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#5b6678">${v}</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#e0543c" stroke-width="2"/>`;
+  s += `<polyline points="${vals.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="#4285f4" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>`;
+  games.forEach((g, i) => {
+    const up = (i === 0 || vals[i] >= vals[i - 1]) && (i === n - 1 || vals[i] >= vals[i + 1]);
+    s += `<circle cx="${X(i)}" cy="${Y(g.s)}" r="3.6" fill="#4285f4"/><text x="${X(i)}" y="${Y(g.s) + (up ? -8 : 16)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a56db">${g.s}</text>`;
+    s += `<text transform="rotate(-45 ${X(i)} ${H - B + 14})" x="${X(i)}" y="${H - B + 14}" text-anchor="end" font-size="10.5" fill="#374151">${mdLabel(g.date)}</text>`;
+  });
+  s += `<circle cx="${W / 2 - 100}" cy="14" r="4" fill="#4285f4"/><text x="${W / 2 - 92}" y="18" font-size="12" fill="#374151">최근 점수</text><line x1="${W / 2 - 22}" x2="${W / 2 - 2}" y1="14" y2="14" stroke="#e0543c" stroke-width="2.5"/><text x="${W / 2 + 3}" y="18" font-size="12" fill="#374151">20겜 평균 에버 ${f1(avg)}</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">${s}</svg>`;
+}
+
+/* ---- 경기별 요약 (날짜 선택) ---- */
+function matchSummary(C) {
+  const done = C.ms.filter(m => (C.byM[m.id] || []).some(r => r.scores.some(hasScore)) && !isRecM(m, C.byM));   // 기록게임은 개인전적에서만 보여줌
+  const dates = [...new Set(done.map(m => m.date))].sort().reverse();
+  if (!dates.length) return '';
+  const d = dates.includes(S.sumDate) ? S.sumDate : dates[0];
+  let o = `<div class="card"><h2>경기별 요약 · ${S.season === 'all' ? '전체' : 'Season ' + S.season}</h2>
+  <div class="row" style="margin-bottom:8px"><select data-bind="sumDate">${dates.map(x => `<option value="${x}" ${x == d ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`;
+  const kind = m => isRecM(m, C.byM) ? 2 : isMul(m) ? 1 : 0;   // 팀전 → 물빵 → 기록게임
+  done.filter(m => m.date === d).sort((a, b) => kind(a) - kind(b)).forEach(m => {
+    const rs = (C.byM[m.id] || []).filter(r => r.scores.some(hasScore)), inf = C.info[m.id];
+    const G = Math.max(3, ...rs.map(r => r.scores.reduce((a, x, i) => hasScore(x) ? i + 1 : a, 0))), gi = [...Array(G).keys()];   // 입력한 판 수만큼 칸을 보여줌 (3판 미만이어도 3칸)
+    const hdv = r => Math.round((+r.hdcp || 0) * 10) / 10;
+    const stat = r => { const sc = r.scores.filter(hasScore).map(Number), t = sc.reduce((a, b) => a + b, 0); return { n: sc.length, t, avg: t / sc.length }; };
+    const avgs = rs.map(r => stat(r).avg);
+    const rank = a => avgs.filter(x => x > a + 1e-9).length + 1;
+    o += `<div class="sub">${h(m.name || '')} <span class="mut">${h(m.id)} · ${h(m.place || '')}${isMul(m) ? ' · 물빵(승패 미반영)' : ''}</span></div><div class="sc"><table class="fit ms">
+    <tr><th class="stk">선수</th>${gi.map(i => `<th>${i + 1}G</th>`).join('')}<th>게임</th><th>합계</th><th>에버</th><th>순위</th></tr>
+    ${rs.map(r => { const t = stat(r), rk = rank(t.avg), cls = rk === 1 ? 'r1' : rk === Math.max(...avgs.map(rank)) && rs.length > 2 ? 'rl' : '';
+      return `<tr><td class="stk"><span class="tm1">${TN[r.team]}</span><b>${h(r.player)}</b>${hdv(r) ? `<span class="tm hd">핸디 ${hdv(r) > 0 ? '+' : ''}${hdv(r)}</span>` : ''}</td>${gi.map(i => `<td>${hasScore(r.scores[i]) ? r.scores[i] : ''}</td>`).join('')}<td>${t.n}</td><td>${t.t}</td><td><b>${f1(t.avg)}</b></td><td class="${cls}">${rk}등</td></tr>`; }).join('')}</table></div>`;
+    if (inf) {
+      const gr = inf.gameRes, T = inf.teams;
+      const cnt = t => rs.filter(r => r.team === t).reduce((a, r) => a + gr.filter(x => hasScore(r.scores[x.g])).length, 0);
+      const tot = t => gr.reduce((a, x) => a + x.tot[t], 0), wl = t => [gr.filter(x => x.res[t] === 'W').length, gr.filter(x => x.res[t] === 'L').length];
+      const best = Math.max(...T.map(t => inf.wins[t])), winners = T.filter(t => inf.wins[t] === best);
+      const verdict = winners.length === 1 ? `${wl(winners[0])[0]}승 ${wl(winners[0])[1]}패<br>${TN[winners[0]]} 승리` : '무승부';
+      const gt = (t, i) => { const x = gr.find(y => y.g === i); return x ? f1(x.tot[t]) : ''; };
+      const hdT = t => rs.some(r => r.team === t && hdv(r) !== 0);
+      o += `<div class="sc"><table class="fit ms" style="margin-top:10px"><tr><th class="stk">팀 결과</th><th>판수</th>${gi.map(i => `<th>${i + 1}G</th>`).join('')}<th>승패</th><th>총점</th><th>에버</th></tr>
+      ${T.map(t => `<tr><td class="stk"><b>${TN[t]}</b>${hdT(t) ? '<span class="tm hd">핸디적용</span>' : ''}</td><td>${gr.length}</td>${gi.map(i => `<td>${gt(t, i)}</td>`).join('')}<td>${wl(t)[0]}승 ${wl(t)[1]}패</td><td>${f1(tot(t))}</td><td>${f1(tot(t) / cnt(t))}</td></tr>`).join('')}
+      ${T.length === 2 ? `<tr><td class="stk"><b>점수 차이</b></td><td></td>${gi.map(i => { const x = gr.find(y => y.g === i); if (!x) return '<td></td>'; const d = x.tot[T[0]] - x.tot[T[1]]; return `<td><b>${d === 0 ? '동점' : TN[d > 0 ? T[0] : T[1]].replace('팀', '') + ' +' + f1(Math.abs(d))}</b></td>`; }).join('')}<td></td><td><b>${(() => { const d = tot(T[0]) - tot(T[1]); return d === 0 ? '동점' : TN[d > 0 ? T[0] : T[1]] + ' +' + f1(Math.abs(d)); })()}</b></td><td></td></tr>` : ''}</table></div><div class="res">${verdict.replace('<br>', ' · ')}</div>`;
+    }
+  });
+  return o + '</div>';
+}
+
+function vSum() {
+  const C = calc(S.season), { P } = C;
+  const fin = S.season !== 'all' && +S.season < latestSeason();   // 새 시즌이 시작되어 마무리된 시즌
+  const [k1, k2] = S.season === 'all' || fin ? ['avg', 'avg20'] : ['avg20', 'avg'];   // 진행 중인 시즌은 최근20게임 에버 순(시트와 동일), 마무리된 시즌·전체는 총 에버 순
+  const srt = (a, b) => (b[k1] - a[k1]) || (b[k2] - a[k2]);
+  const vis = Object.values(P).filter(p => p.n && !isHid(p.name));
+  const rk = vis.filter(p => !isNoRank(p.name)).sort(srt), nR = rk.length;   // 순위 제외 선수는 맨 아래(순위 칸 '-')
+  const rows = rk.concat(vis.filter(p => isNoRank(p.name)).sort(srt));
+  const maxHi = Math.max(...rows.map(p => p.hi)), minLo = Math.min(...rows.map(p => p.lo));
+  const tiers = typeof TIER_LABELS !== 'undefined' ? TIER_LABELS : [];
+  // 순위 변동: 가장 최근 경기일 직전과 그날 끝난 뒤의 순위를 비교 (경기가 끝날 때마다 자동으로 바뀜)
+  const played = C.ms.filter(m => (C.byM[m.id] || []).some(r => r.scores.some(hasScore)));
+  const rkDate = played.length ? played[played.length - 1].date : null;
+  const rankOf = Cx => { const m = {}; Object.values(Cx.P).filter(p => p.n && !isHid(p.name) && !isNoRank(p.name)).sort(srt).forEach((p, i) => m[p.name] = i + 1); return m; };
+  let rkNow = null, rkPrev = null;
+  if (rkDate) { rkNow = rankOf(C); rkPrev = rankOf(calc(S.season, { date: rkDate, inclusive: false })); if (!Object.keys(rkPrev).length) rkPrev = null; }
+  const chg = n => { if (!rkPrev) return ''; const pv = rkPrev[n]; if (pv == null) return ' <span class="rc-nw">NEW</span>'; const d = pv - rkNow[n]; return d > 0 ? ` <span class="rc-up">▲${d}</span>` : d < 0 ? ` <span class="rc-dn">▼${-d}</span>` : ' <span class="rc-eq">-</span>'; };
+  let o = `${seasonCard()}${playerCard()}<div class="row" style="margin-bottom:12px">${seasonSel()}</div>
+  <div class="card"><h2>개인별 에버 요약 <span class="hchip">${fin ? '시즌 총 에버 순' : S.season === 'all' ? '총 에버 순' : '최근 20게임 에버 순'}</span></h2><div class="sc"><table class="fit bd"><tr><th>에버<span class="lg"> </span>순위</th><th>선수</th><th><span class="lg">게임 수</span><span class="sm">게임</span></th><th>에버</th><th><span class="lg">최고점</span><span class="sm">최고</span></th><th><span class="lg">최저점</span><span class="sm">최저</span></th><th><span class="lg">최근점수</span><span class="sm">최근</span></th><th><span class="lg">최근20겜 에버</span><span class="sm">20겜</span></th><th>비고</th></tr>
+  ${rows.map((p, i) => { const t = i < nR ? (tiers[i] || '') : '';
+    return `<tr class="${i === 0 && nR ? 'king' : ''}" data-act="goplayer" data-v="${h(p.name)}"><td>${i >= nR ? '-' : i === 0 ? 'The King' : (i + 1) + '위'}${rkPrev && i < nR ? chg(p.name) : ''}</td><td><b>${h(p.name)}</b></td><td>${p.n}</td><td><b>${f1(p.avg)}</b></td><td class="${p.hi === maxHi ? 'hi' : ''}">${p.hi}</td><td class="${p.lo === minLo ? 'lo' : ''}">${p.lo}</td><td>${p.last}</td><td>${f1(p.avg20)}</td><td class="tier ${i === 0 && nR ? 'top' : ''} ${t && i === tiers.length - 1 ? 'worst' : ''}">${h(t)}</td></tr>`; }).join('')}</table></div>
+  <div class="note" style="margin-top:6px">선수 이름을 누르면 개인전적으로 이동합니다.</div></div>`;
+  const names = rows.map(p => p.name), sp = P[names.includes(S.trendPl) ? S.trendPl : names.includes(lastTrend()) ? lastTrend() : names[0]];   // 고른 적 없으면 이 폰에서 마지막으로 본 선수
+  if (sp) o += `<div class="card"><h2>개인별 최근 20게임 동향</h2><div class="row" style="margin-bottom:6px"><select data-bind="trendPl">${names.map(n => `<option ${n == sp.name ? 'selected' : ''}>${h(n)}</option>`).join('')}</select></div>${lineChart(sp.games.slice(-20), sp.avg20)}</div>`;
+  o += matchSummary(C);
+  return o;
+}
+
+function matchLine(m, C) {
+  const rs = DB.recs.filter(r => r.id === m.id), inf = C.info[m.id];
+  const players = rs.filter(r => r.scores.some(hasScore));
+  let res = '';
+  if (!players.length) res = `<span class="mut">선수 ${rs.length}명 등록</span>`;
+  else if (inf) res = (isMul(m) ? '<span class="mut">물빵 · </span>' : '') + inf.teams.map(t => `<span class="${inf.mres[t]}">${TN[t]} ${inf.wins[t]}승</span>`).join(' · ');
+  else if (isMul(m)) res = '<span class="mut">물빵</span>'; else if (rs.every(r => r.team === 'R')) res = '<span class="mut">기록게임</span>';
+  const plan = !players.length ? '<span class="tag">예정</span>' : '';
+  return `<div class="m" data-act="openmatch" data-v="${h(m.id)}"><div class="t"><b>${h(m.date)} ${h(m.name)}${plan}</b><span class="mut">${h(m.place)}</span></div><div>${res || '&nbsp;'}</div></div>`;
+}
+
+/* ============ 화면: 개인전적 ============ */
+// 순위표와 같은 기준의 선수 이름 순서 (순위 제외 선수는 뒤쪽)
+function rankNames(C, season) {
+  const fin = season !== 'all' && +season < latestSeason();
+  const [k1, k2] = season === 'all' || fin ? ['avg', 'avg20'] : ['avg20', 'avg'];
+  const srt = (a, b) => (b[k1] - a[k1]) || (b[k2] - a[k2]);
+  const vis = Object.values(C.P).filter(p => p.n && !isHid(p.name));
+  return vis.filter(p => !isNoRank(p.name)).sort(srt).concat(vis.filter(p => isNoRank(p.name)).sort(srt)).map(p => p.name);
+}
+function vPlayer() {
+  const C = calc(S.season), { P, info, ms, byM } = C;
+  const rn = rankNames(C, S.season), names = rn.concat(roster().filter(n => !rn.includes(n)));   // 1위가 맨 위, 기록 없는 선수는 맨 아래
+  if (!S.player) { const lp = lastPlayer(); S.player = names.includes(lp) ? lp : names[0]; }   // 이 폰에서 마지막으로 본 선수 (없으면 1위)
+  if (!names.includes(S.player)) S.player = names[0];
+  const p = P[S.player];
+  let o = `<div class="card"><h2>PLAYER DASHBOARD | 개인전적</h2>
+  <div class="row" style="margin-bottom:10px"><span class="mut" style="font-weight:800">선수 선택</span><select data-bind="player" style="background:#fff2cc">${names.map(n => `<option ${n == S.player ? 'selected' : ''}>${h(n)}</option>`).join('')}</select>${seasonSel()}</div>`;
+  if (!p || !p.n) return o + `<div class="note">이 시즌 기록이 없습니다.</div></div>`;
+
+  // 매치별 기록 (경기ID, 팀, 게임수, 합계, 평균, 적용 평균, 결과, 등수/인원)
+  const rows = [], ranks = [];
+  ms.forEach(m => {
+    const rs = byM[m.id] || [], me = rs.find(r => r.player === p.name);
+    if (!me) return;
+    const sc = me.scores.filter(hasScore).map(Number), n = sc.length, tot = sc.reduce((a, b) => a + b, 0), hd = +me.hdcp || 0;
+    const inf = info[m.id];
+    let res = '', cls = '', note = '', rk = null;
+    if (me.team === 'R') res = '기록입력';
+    else if (!n) res = '예정';
+    else if (inf) {
+      const r = inf.mres[me.team], t = { W: '승', L: '패', D: '무' }[r];
+      res = isMul(m) ? '물빵 / ' + t : t; cls = isMul(m) ? '' : r === 'W' ? 'rw' : r === 'L' ? 'rl2' : '';   // 물빵은 시트처럼 바탕·글자색 없음
+      const field = rs.filter(r2 => r2.scores.some(hasScore)).map(r2 => { const s2 = r2.scores.filter(hasScore).map(Number); return (s2.reduce((a, b) => a + b, 0) + (+r2.hdcp || 0) * s2.length) / s2.length; });
+      const mine = (tot + hd * n) / n;
+      rk = field.filter(x => x > mine + 1e-9).length + 1;
+      note = `${rk}등 / ${field.length}명`;
+      if (field.length >= 4) ranks.push(rk);
+    }
+    rows.push({ m, me, id: m.id, team: me.team, n, tot, avg: n ? tot / n : null, adj: n ? (tot + hd * n) / n : null, res, cls, note });
+  });
+  const avgRank = ranks.length ? ranks.reduce((a, b) => a + b, 0) / ranks.length : null;
+
+  const mt = p.mw + p.ml + p.md, gt = p.gw + p.gl + p.gd;
+  const tile = (en, ko, v, hl = '') => `<div class="tile"><div class="h"><small>${en}</small>${ko}</div><div class="v ${hl}">${v}</div></div>`;
+  const ob = p.matches.filter(x => /오바리/.test(x.mid)), ow = ob.filter(x => x.res === 'W').length, ol = ob.filter(x => x.res === 'L').length, od = ob.length - ow - ol;
+  const pc = (w, t) => t ? (w / t * 100).toFixed(1) + '%' : '-';
+  const tone = (w, t) => !t ? 'tn' : w / t >= 0.5 ? 'tg' : 'tr';
+  const gauge = (w, t, label, wl) => { const pct = t ? w / t : 0, k = tone(w, t); return `<div class="wbx"><div class="wt">${label} · ${t}경기</div><div class="wring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="#fff" stroke-width="8"/><circle class="sk-${k}" cx="40" cy="40" r="32" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(pct * 201.06).toFixed(1)} 201.06"/></svg><b class="${k}">${pc(w, t)}</b></div><div class="wwl">${wl}</div></div>`; };
+  const wlp = (w, l, d) => `${w}승 · ${l}패${d ? ' · ' + d + '무' : ''}`;
+  const sbox = (ko, v, en) => `<div class="sbx"><small>${ko}</small><b>${v}</b><em>${en}</em></div>`;
+  const seasonTxt = S.season === 'all' ? '전체 시즌' : 'Season ' + S.season;
+  const gk = tone(p.gw, gt);
+  o += `<div class="wrc"><div class="wrh n"><span>기록 요약</span><small>${seasonTxt}</small></div>
+  <div class="sgrid">${sbox('총 게임', p.n, 'GAMES')}${sbox('개인 평균', f1(p.avg), 'AVG')}${sbox('하이게임', p.hi, 'HIGH')}${sbox('평균 등수', avgRank == null ? '-' : f1(avgRank) + '등', '4인 이상')}</div></div>
+  <div class="wrc"><div class="wrh"><span>매치 승률</span><small>${seasonTxt}</small></div>
+  <div class="wtwo">${gauge(p.mw, mt, '전체', wlp(p.mw, p.ml, p.md))}${gauge(ow, ob.length, '오바리', wlp(ow, ol, od))}</div>
+  <div class="wrg"><span>판 승률 · ${p.gw}승 ${p.gl}패${p.gd ? ' ' + p.gd + '무' : ''}</span><div class="wbar"><i class="bg-${gk}" style="width:${gt ? (p.gw / gt * 100).toFixed(1) : 0}%"></i></div><b class="${gk}">${pc(p.gw, gt)}</b></div></div>
+  ${bowlStrip(p)}
+  <div class="note">매치 승률 = 경기ID 기준 최종 승패 · 판당 승률 = 1G·2G·3G 개별 판 결과 기준</div></div>`;
+
+  const idCell = id => { const m = id.match(/^([0-9]{4}-[0-9]{2}-[0-9]{2})(.*)$/); return m ? `${m[1]}${m[2] ? `<small class="idx">${h(m[2].replace(/^-/, ''))}</small>` : ''}` : h(id); };
+  o += `<div class="card"><h2>매치 기록</h2><div class="sc"><table class="fit mt"><tr><th>경기ID</th><th>팀</th><th>게임</th><th>합계</th><th>평균</th><th>적용<br>평균</th><th>결과</th><th>등수</th></tr>
+  ${[...rows].reverse().map(r => `<tr data-act="pmatch" data-v="${h(r.id)}" class="${r.res === '예정' ? 'plan' : ''}${S.pOpen === r.id ? ' sel' : ''}"><td class="idc">${idCell(r.id)}</td><td>${TN[r.team]}</td><td>${r.n}</td><td>${r.n ? r.tot : ''}</td><td>${r.n ? f1(r.avg) : ''}</td><td>${r.n ? f1(r.adj) : ''}</td><td class="${r.cls}">${r.res}</td><td>${r.note}</td></tr>${S.pOpen === r.id ? pExpand(r, info) : ''}`).join('')}</table></div></div>`;
+
+  const tbl = (obj, title) => {
+    const list = Object.entries(obj).map(([n, v]) => ({ n, ...v, t: v.w + v.l + v.d })).sort((a, b) => b.t - a.t);
+    return `<div class="card"><h2>${title}</h2><table><tr><th>선수</th><th>게임</th><th>승</th><th>패</th><th>승률</th></tr>
+    ${list.map(r => `<tr><td><b>${h(r.n)}</b></td><td>${r.t}</td><td class="W">${r.w}</td><td class="L">${r.l}</td><td><b>${Math.round(r.w / r.t * 100)}%</b>${r.t < 3 ? ' <span class="mut">*</span>' : ''}</td></tr>`).join('') || '<tr><td colspan=5 class="mut">기록 없음</td></tr>'}</table><div class="note">* 3게임 미만은 참고용</div></div>`;
+  };
+  return o + tbl(p.mates, 'TEAMMATE GAME WIN RATE | 동료와 함께 뛴 판 승률') + tbl(p.opps, 'HEAD-TO-HEAD | 상대별 판 승률');
+}
+
+/* ============ 화면: 경기 ============ */
+function vMatches() {
+  const C = calc('all');
+  const list = [...DB.matches].map((m, i) => ({ ...m, i })).filter(m => S.season === 'all' || seasonOf(m.date) === +S.season)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.i - a.i);
+  let o = `<div class="row" style="margin-bottom:12px">${seasonSel()}${S.owner ? '<button class="b pri" data-act="newmatch">＋ 새 경기 입력</button>' : ''}</div><div class="card">`;
+  o += list.map(m => matchLine(m, C) + (S.open === m.id ? matchDetail(m, C) : '')).join('');
+  return o + '</div>';
+}
+function matchDetail(m, C) {
+  const rs = DB.recs.filter(r => r.id === m.id), inf = C.info[m.id];
+  const G = Math.max(m.games || 0, ...rs.map(r => r.scores.length), 1);
+  let t = `<div class="sc" style="padding:6px 0"><table><tr><th>선수</th><th>팀</th>${Array.from({ length: G }, (_, i) => `<th>${i + 1}G</th>`).join('')}<th>핸디</th><th>합계</th><th>평균</th></tr>`;
+  rs.forEach(r => {
+    const sc = r.scores.filter(hasScore).map(Number), tot = sc.reduce((a, b) => a + b, 0);
+    t += `<tr><td>${h(r.player)}</td><td>${TN[r.team]}</td>${Array.from({ length: G }, (_, i) => `<td>${hasScore(r.scores[i]) ? r.scores[i] : ''}</td>`).join('')}<td>${r.hdcp || ''}</td><td>${sc.length ? tot : ''}</td><td>${sc.length ? f1(tot / sc.length) : ''}</td></tr>`;
+  });
+  t += '</table></div>';
+  if (inf) t += `<div class="note">${inf.gameRes.map(gr => `${gr.g + 1}G: ` + inf.teams.map(x => `${TN[x]} ${f0(gr.tot[x])}`).join(' vs ')).join(' · ')}</div>`;
+  if (S.owner) t += `<div class="row" style="margin:8px 0"><button class="b" data-act="editmatch" data-v="${h(m.id)}">✏️ 수정</button></div>`;
+  return t;
+}
+
+/* ============ 화면: 팀짜기 ============ */
+function combos(arr, k) {
+  const out = [];
+  (function rec(s, cur) { if (cur.length === k) return out.push([...cur]); for (let i = s; i < arr.length; i++) { cur.push(arr[i]); rec(i + 1, cur); cur.pop(); } })(0, []);
+  return out;
+}
+function vTeam() {
+  const { P } = calc(S.season);
+  const key = S.season === 'all' ? 'avg' : 'avg20';   // 시즌은 최근 20게임 에버, 전체는 전체 에버
+  const names = roster().filter(n => P[n]?.n).sort((a, b) => P[b][key] - P[a][key] || a.localeCompare(b));   // 최근 20게임 에버 높은 순
+  let o = `<div class="card"><h2>참가 선수 선택 (${S.season === 'all' ? '전체 에버 기준' : 'Season ' + S.season + ' 최근 20게임 에버 기준'})</h2><div class="row" style="margin-bottom:8px">${seasonSel()}</div><div class="chkg">${names.map(n => `<label class="chk ${S.sel.has(n) ? 'on' : ''}"><input type="checkbox" data-bind="sel" value="${h(n)}" ${S.sel.has(n) ? 'checked' : ''}>${h(n)} <span class="mut">${f1(P[n][key])}</span></label>`).join('')}</div>
+  <div class="note">누구나 써볼 수 있고, 기록에는 저장되지 않습니다.</div></div>`;
+  const sel = names.filter(n => S.sel.has(n)), n = sel.length;
+  if (n < 2) return o + '<div class="card">2명 이상 선택하세요.</div>';
+  if (n > 12) return o + '<div class="card">최대 12명까지 가능합니다.</div>';
+  const av = x => P[x][key], wr = x => P[x].gwr ?? 0.5;
+  const k = Math.floor(n / 2), seen = new Set(), plans = [];
+  combos(sel, k).forEach(a => {
+    const b = sel.filter(x => !a.includes(x));
+    const key = (n % 2 === 0 && a.includes(sel[0])) ? a.join() : (n % 2 === 0 ? b.join() : a.join());
+    if (seen.has(key)) return; seen.add(key);
+    const sa = a.reduce((s, x) => s + av(x), 0), sb = b.reduce((s, x) => s + av(x), 0);
+    plans.push({ a, b, sa, sb, diff: Math.abs(sa / a.length - sb / b.length) });
+  });
+  plans.sort((x, y) => x.diff - y.diff);
+  const top = plans.slice(0, 3);
+  S.plan = Math.min(S.plan, top.length - 1);
+  o += `<div class="row" style="margin-bottom:10px">${top.map((p, i) => `<button class="planbtn ${['g', 'y', 'r'][i]} ${S.plan == i ? 'on' : ''}" data-act="plan" data-v="${i}">${i + 1}안 · 평균차 ${f1(p.diff)}</button>`).join('')}</div>`;
+  const p = top[S.plan];
+  const side = (L, t, c) => `<div class="card" style="flex:1;min-width:140px"><h2>${t}</h2><div class="tg th"><span></span><span class="te">에버</span><span class="tw">승률</span></div>${[...L].sort((x, y) => av(y) - av(x)).map(x => `<div class="tg"><span class="tn">${h(x)}</span><span class="te">${f1(av(x))}</span><span class="tw">${Math.round(wr(x) * 100)}%</span></div>`).join('')}
+  <hr style="border:0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between"><span>합계</span><b>${f1(c)}</b></div><div class="row" style="justify-content:space-between"><span>팀 평균</span><b>${f1(c / L.length)}</b></div></div>`;
+  o += `<div class="row" style="align-items:stretch">${side(p.a, 'A팀', p.sa)}${side(p.b, 'B팀', p.sb)}</div>`;
+  const ma = p.sa / p.a.length, mb = p.sb / p.b.length, pa1 = 1 / (1 + Math.exp(-(ma - mb) / 15));
+  const wa = p.a.reduce((s, x) => s + wr(x), 0) / p.a.length, wb = p.b.reduce((s, x) => s + wr(x), 0) / p.b.length, pa2 = wa / (wa + wb || 1);
+  const pb = (t, v) => `<div class="row" style="justify-content:space-between"><span>${t}</span><b>A ${Math.round(v * 100)}% : B ${Math.round((1 - v) * 100)}%</b></div><div class="bar" style="margin:4px 0 10px"><i style="width:${v * 100}%"></i></div>`;
+  return o + `<div class="card"><h2>매치 예상</h2>${pb('① 최근20 에버 기준', pa1)}${pb('② 개인 게임 승률 기준', pa2)}</div>`;
+}
+
+/* ============ 입력/수정 모달 (본인 전용) ============ */
+function newDraft(m) {
+  const rs = m ? DB.recs.filter(r => r.id === m.id).map(r => ({ player: r.player, team: r.team, scores: [...r.scores], hdcp: r.hdcp || '' })) : [];
+  const today = new Date().toISOString().slice(0, 10);
+  return m ? { orig: m.id, id: m.id, date: m.date, name: m.name, place: m.place, games: m.games || 3, rows: rs }
+    : { orig: null, id: today, date: today, name: '3:3', place: '앵커스', games: 3, rows: [] };
+}
+function vModal() {
+  const d = S.draft; if (!d) return '';
+  const pl = rosterAll();
+  const scoreOpen = S.scoreOpen != null ? S.scoreOpen : d.rows.some(r => r.scores.some(hasScore));
+  const inp = (l, f, v, t = 'text') => `<div><label>${l}</label><input type="${t}" data-f="${f}" value="${h(v)}"></div>`;
+  return `<div class="mask"><div class="modal"><h3>${d.orig ? '경기 수정' : '새 경기 입력'}</h3>
+  <div class="f">${inp('날짜', 'date', d.date, 'date')}${inp('경기ID (중복 불가, 물빵은 -물빵)', 'id', d.id)}${inp('경기명', 'name', d.name)}${inp('장소', 'place', d.place)}
+  <div><label>게임 수</label><select data-f="games" data-re="1">${[1, 2, 3, 4, 5, 6].map(i => `<option ${i == d.games ? 'selected' : ''}>${i}</option>`).join('')}</select></div></div>
+  ${d.rows.map((r, i) => `<div class="pr"><div class="row"><select data-f="rows.${i}.player" style="flex:1">${[...new Set([...pl, r.player, '게스트'])].map(n => `<option ${n == r.player ? 'selected' : ''}>${h(n)}</option>`).join('')}</select>
+  <select data-f="rows.${i}.team">${Object.entries(TN).map(([k, v]) => `<option value="${k}" ${k == r.team ? 'selected' : ''}>${v}</option>`).join('')}</select>
+  <input data-f="rows.${i}.hdcp" value="${h(r.hdcp)}" placeholder="핸디" inputmode="decimal" style="width:64px"><button class="b dng" data-act="delrow" data-v="${i}">✕</button></div>
+  ${scoreOpen ? `<div class="sx">${Array.from({ length: d.games }, (_, g) => `<input data-f="rows.${i}.scores.${g}" value="${hasScore(r.scores[g]) ? r.scores[g] : ''}" placeholder="${g + 1}G" inputmode="numeric">`).join('')}</div>` : ''}</div>`).join('')}
+  ${d.rows.length ? `<div class="row" style="margin:6px 0"><button class="b sec" data-act="togscore" style="padding:6px 10px;font-size:13px">${scoreOpen ? '▾ 점수 칸 접기' : '▸ 점수 직접 입력'}</button>${scoreOpen ? '' : '<span class="note">사진을 올리면 점수가 자동으로 채워져요</span>'}</div>` : ''}
+  <div class="row" style="margin:8px 0"><select id="addp"><option value="">선수 추가…</option>${pl.concat('게스트').map(n => `<option>${h(n)}</option>`).join('')}</select><button class="b" data-act="addrow">추가</button></div>
+  ${vPhoto(d)}
+  <div class="row" style="justify-content:space-between;margin-top:12px"><span>${d.orig ? '<button class="b dng" data-act="delmatch">경기 삭제</button>' : ''}</span><span class="row"><button class="b" data-act="cancel">취소</button><button class="b pri" data-act="savematch" ${S.busy ? 'disabled' : ''}>${S.busy ? '저장 중…' : '저장'}</button></span></div></div></div>`;
+}
+function setPath(o, path, v) { const k = path.split('.'); let t = o; for (let i = 0; i < k.length - 1; i++) t = t[k[i]]; t[k.at(-1)] = v; }
+
+// 서버 요청 실패 처리: PIN 문제면 관리자 모드를 풀어 다시 입력하게 한다
+function apiFail(e, what) {
+  alert(what + ' 실패: ' + e.message);
+  if (/PIN/.test(e.message)) { S.owner = false; S.draft = null; ADMIN_PIN = ''; }
+}
+// 경기 저장 요청 내용 만들기 (경기 저장과 사진 등록이 함께 씀). 문제가 있으면 err에 안내 문구
+function matchPayload(d) {
+  const id = d.id.trim();
+  if (!id) return { err: '경기ID를 입력하세요.' };
+  if (id !== d.orig && DB.matches.some(m => m.id === id)) return { err: '이미 있는 경기ID입니다.' };
+  if (!d.rows.length) return { err: '선수를 1명 이상 추가하세요.' };
+  const recs = d.rows.map(r => ({ id, player: r.player, team: r.team, hdcp: +r.hdcp || 0,
+    scores: Array.from({ length: d.games }, (_, g) => hasScore(r.scores[g]) ? +r.scores[g] : null).reduceRight((a, v) => (a.length || v != null) ? [v, ...a] : a, []) }));
+  for (const r of recs) for (const s of r.scores) if (s != null && (s < 0 || s > 300)) return { err: '점수는 0~300 사이여야 합니다.' };
+  return { id, recs, m: { id, date: d.date, name: d.name, place: d.place, games: +d.games } };
+}
+async function saveMatch() {
+  if (S.busy) return;
+  if (!(await photoPending())) return;
+  const d = S.draft, pl = matchPayload(d);
+  if (pl.err) return alert(pl.err);
+  const { id, recs, m } = pl;
+  if (REMOTE) {
+    S.busy = true; render();
+    try {
+      const j = await api({ action: 'save', orig: d.orig, match: m, recs: recs.map(({ id: _, ...r }) => r) });
+      if (j.warn) alert(j.warn);
+    } catch (e) { S.busy = false; apiFail(e, '저장'); return render(); }
+    S.busy = false;
+  } else {
+    if (d.orig) { const i = DB.matches.findIndex(x => x.id === d.orig); DB.matches[i] = m; DB.recs = DB.recs.filter(r => r.id !== d.orig); }
+    else DB.matches.push(m);
+    DB.recs.push(...recs);
+    save();
+  }
+  S.draft = null; S.photo = null; S.scoreOpen = null; S.open = id; render();
+}
+async function deleteMatch() {
+  if (S.busy || !confirm('이 경기를 삭제할까요?')) return;
+  const id = S.draft.orig;
+  if (REMOTE) {
+    S.busy = true; render();
+    try { await api({ action: 'delete', id }); } catch (e) { S.busy = false; apiFail(e, '삭제'); return render(); }
+    S.busy = false;
+  } else { DB.matches = DB.matches.filter(m => m.id !== id); DB.recs = DB.recs.filter(r => r.id !== id); save(); }
+  S.draft = null; render();
+}
+
+/* ============ 개인전적: 투구 지표 (프레임 사진이 등록된 게임 기준) ============ */
+function bowlStrip(p) {
+  const a = frameStats(S.season)[p.name];
+  const pin = '<svg width="18" height="18" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9" cy="16" r="8" fill="#0b2e59"/><circle cx="6.5" cy="13.5" r="1.3" fill="#eef2f8"/><circle cx="10" cy="12.5" r="1.3" fill="#eef2f8"/><circle cx="8.5" cy="16.5" r="1.3" fill="#eef2f8"/><path d="M20 4c-1.6 0-2.4 1.3-2.4 3 0 1.5.8 2.2.8 3.4 0 1-1 1.8-1 3.6h5.2c0-1.8-1-2.6-1-3.6 0-1.2.8-1.9.8-3.4 0-1.7-.8-3-2.4-3z" fill="#fff" stroke="#0b2e59" stroke-width="1"/></svg>';
+  const box = (cls, label, val, unit, sub) => `<div class="bsb ${cls}"><div class="l">${label}</div><div class="v">${val}<em>${unit}</em><span>${sub}</span></div></div>`;
+  const has = a && a.g > 0;
+  return `<div class="bs"><div class="bsh">${pin}<b>투구 지표</b><small>BOWLING STATS</small></div><div class="bsg">
+    ${has ? box('a', '평균 스트라이크', f1(a.x / a.g), '개', `총 ${a.x} · ${a.g}게임`) : box('n', '평균 스트라이크', '-', '', '사진 기록 없음')}
+    ${has && a.c ? box('b', '스페어 처리율', (a.s / a.c * 100).toFixed(1), '%', `${a.s} / ${a.c}`) : box('n', '스페어 처리율', '-', '', '사진 기록 없음')}
+    ${has ? box('o', '평균 오픈', f1(a.o / a.g), '개', `총 ${a.o} · ${a.g}게임`) : box('n', '평균 오픈', '-', '', '사진 기록 없음')}</div></div>`;
+}
+
+/* ============ 개인전적: 경기 줄을 누르면 그 자리에서 펼침 (본인 기록만) ============ */
+function pExpand(r, info) {
+  const m = r.m, me = r.me, inf = info[m.id];
+  const G = Math.max(m.games || 0, me.scores.length, 1);
+  const idx = [...Array(G).keys()];
+  const sc = idx.map(i => hasScore(me.scores[i]) ? +me.scores[i] : null);
+  const res = idx.map(i => { const g = inf && inf.gameRes.find(x => x.g === i); return g ? g.res[me.team] : ''; });
+  const fr = idx.map(i => frameOf(m.id, me.player, i + 1));
+  const first = fr.findIndex(Boolean);
+  const sel = S.pGame != null && S.pGame < G ? S.pGame : (first >= 0 ? first : 0);
+  const rt = { W: ['승', 'W'], L: ['패', 'L'], D: ['무', 'D'] };
+  const w = res.filter(x => x === 'W').length, l = res.filter(x => x === 'L').length;
+  const played = sc.filter(x => x != null);
+  const tot = played.reduce((a, b) => a + b, 0), hd = Math.round((+me.hdcp || 0) * 10) / 10;
+  let o = `<tr class="xp"><td colspan="8"><div class="xh"><b>${h(m.date)} ${h(m.name || '')}</b><span class="mut"> ${h(m.place || '')}</span>${hd ? `<span class="hchip">핸디 ${hd > 0 ? '+' : ''}${hd}</span>` : ''}</div>
+  <table class="fit"><tr><th></th>${idx.map(i => `<th>${i + 1}G</th>`).join('')}<th>합계</th><th>평균</th></tr>
+  <tr><td><b>점수</b></td>${sc.map(x => `<td><b>${x ?? ''}</b></td>`).join('')}<td><b>${tot}</b></td><td><b>${played.length ? f1(tot / played.length) : ''}</b></td></tr>
+  ${hd ? `<tr class="hdrow"><td><b>핸디 적용</b></td>${sc.map(x => `<td>${x != null ? f1(x + hd) : ''}</td>`).join('')}<td><b>${f1(tot + hd * played.length)}</b></td><td><b>${played.length ? f1(tot / played.length + hd) : ''}</b></td></tr>` : ''}
+  ${res.some(Boolean) ? `<tr><td><b>판 결과</b></td>${res.map(x => `<td class="${x ? rt[x][1] : ''}">${x ? rt[x][0] : ''}</td>`).join('')}<td colspan="2" class="mut">${w}승 ${l}패</td></tr>` : ''}</table>
+  <div class="sub">프레임별 기록</div>
+  <div class="gbtn">${idx.map(i => `<div data-act="pgame" data-v="${i}" class="${i === sel ? 'on' : ''}">${i + 1}G</div>`).join('')}</div>`;
+  if (fr[sel]) o += `<div class="fbox"><div class="row" style="justify-content:space-between"><b>${sel + 1}게임</b><b>${sc[sel]}점</b></div>${frameStrip(fr[sel].f)}<div class="chips">${frameChips(fr[sel].f)}</div><div class="note">X 스트라이크 · / 스페어 · - 미스 · G 거터</div></div>`;
+  else o += `<div class="fbox"><div class="row" style="justify-content:space-between"><b>${sel + 1}게임</b><b>${sc[sel] != null ? sc[sel] + '점' : ''}</b></div>${frameStrip(Array(10).fill(''))}</div>`;
+  return o + '</td></tr>';
+}
+
+/* ============ 사진으로 프레임 등록 (경기 수정 창): 사진 여러 장 → 1게임에서 이름을 고르면 나머지 게임은 줄 순서대로 자동 ============ */
+let PH_ID = 0;
+const photoNew = () => ({ busy: false, msg: '', games: [], manual: {}, won: 0 });
+const scoreOf = (d, name, game) => { const r = d.rows.find(x => x.player === name); return r && hasScore(r.scores[game - 1]) ? +r.scores[game - 1] : null; };
+const photoPool = d => [...new Set(d.rows.map(r => r.player))];
+// 읽는 비용(원): Haiku 입력 $0.10 · 출력 $0.50, Sonnet 입력 $2 · 출력 $10 (100만 토큰당), 1달러=1,400원 가정
+const photoWon = (u, model) => { const p = /sonnet/.test(model) ? [2, 10] : [0.1, 0.5]; return (u.input_tokens * p[0] + u.output_tokens * p[1]) / 1e6 * 1400; };
+const wonText = x => x < 10 ? x.toFixed(1) : String(Math.round(x));
+// 사진을 올릴 때 기본 시작 게임: 프레임이 덜 등록된 첫 게임
+
+/* 읽은 줄마다 프레임 점수를 계산하고 선수 이름을 붙인다.
+   1) 직접 고른 이름  2) 앞 게임(맨 앞 사진)에서 같은 줄에 붙인 이름 + 입력한 점수와 일치  3) 입력한 점수와 끝 점수가 같은 선수가 한 명뿐일 때
+   줄 순서만 보고 이름을 붙이진 않음 — 점수가 안 맞거나 못 정한 줄은 '이름 필요'로 두고 직접 고름 */
+function photoAssign() {
+  const d = S.draft, P = S.photo, pool = photoPool(d);
+  const gnums = [...new Set(P.games.map(G => G.g))].sort((a, b) => a - b);
+  let base = [];
+  gnums.forEach((g, gi) => {
+    const Gs = P.games.filter(G => G.g === g), taken = new Set(), items = [];
+    Gs.forEach(G => G.rows.forEach((r, ri) => items.push({ G, r, ri })));
+    items.forEach(({ r }) => { r.ev = frEval(r.f); if (r.saved) { r.state = 'saved'; taken.add(r.player); } else { r.state = ''; r.player = ''; r.fill = false; } });
+    const mk = (r, n) => { r.player = n; taken.add(n); const sc = scoreOf(d, n, g); r.fill = sc == null; r.state = sc == null || sc === r.ev.total ? 'ok' : 'mismatch'; };
+    items.forEach(({ G, r, ri }) => { if (r.state) return; const n = P.manual[G.id + '.' + ri]; if (n && r.ev.ok && !taken.has(n)) mk(r, n); });
+    items.forEach(({ r }) => { if (!r.state && !r.ev.ok) r.state = 'invalid'; });
+    const keys = new Set();   // 같은 게임에 프레임이 똑같은 줄이 또 있으면 중복 의심
+    items.forEach(({ r }) => { if (!r.ev.ok) return; const k = r.f.join(','); if (!r.state && keys.has(k)) r.state = 'dup'; keys.add(k); });
+    if (gi > 0) items.forEach(({ r, ri }) => { if (r.state) return; const n = base[ri]; if (n && !taken.has(n) && scoreOf(d, n, g) === r.ev.total) mk(r, n); });
+    let moved = true;
+    while (moved) {
+      moved = false;
+      items.forEach(({ r }) => {
+        if (r.state) return;
+        const c = pool.filter(n => !taken.has(n) && scoreOf(d, n, g) === r.ev.total);
+        if (c.length === 1) { mk(r, c[0]); moved = true; }
+      });
+    }
+    items.forEach(({ r }) => { if (!r.state) r.state = 'unnamed'; });
+    if (gi === 0 && Gs[0]) base = Gs[0].rows.map(r => r.player);
+  });
+}
+const photoBad = G => G.rows.filter(r => r.state === 'invalid' || r.state === 'mismatch').length;   // 읽기 오류로 보이는 줄
+const photoOk = G => G.rows.filter(r => r.state === 'ok').length;
+const photoSort = () => S.photo.games.sort((a, b) => a.g - b.g || a.id - b.id);
+
+function resizePhoto(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, PHOTO_EDGE / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('사진을 열 수 없습니다.')); };
+    img.src = url;
+  });
+}
+
+// 서버에 사진 한 장을 보내 줄(프레임)을 읽어 온다
+async function photoFetch(image, retry) {
+  const j = await api({ action: 'readPhoto', image, mediaType: 'image/jpeg', retry: !!retry });
+  const norm = f => Array.from({ length: 10 }, (_, i) => String((f || [])[i] || '').toUpperCase().split(' ').join(''));
+  return { rows: (j.photo.rows || []).map(r => ({ f: norm(r.frames), reported: r.total })), usage: j.photo.usage, model: j.photo.model };
+}
+const photoCost = (P, res) => { if (res && res.usage) P.won += photoWon(res.usage, res.model); };
+
+// 사진 한 장 읽기 (싼 모델). 실패하면 그 사진만 오류로 표시
+async function photoOne(P, G) {
+  try { const r = await photoFetch(G.image, false); G.rows = r.rows; G.err = ''; photoCost(P, r); }
+  catch (e) { G.rows = []; G.err = e.message; }
+}
+// 점수가 안 맞는 줄이 있으면 정밀 모델(Sonnet)로 한 번 더 읽고, 더 나아졌을 때만 바꿈
+async function photoRetry(P, G) {
+  const keep = G.rows, was = photoBad(G);
+  try {
+    const r = await photoFetch(G.image, true); photoCost(P, r); G.retried = true;
+    G.rows = r.rows; photoAssign();
+    if (photoBad(G) > was || (photoBad(G) === was && photoOk(G) < keep.filter(x => x.state === 'ok').length)) { G.rows = keep; photoAssign(); }
+  } catch (e) { G.rows = keep; }
+}
+
+async function photoReadAll(files, g) {
+  const P = S.photo;
+  if (P.busy || !files.length) return;
+  const list = [...files].sort((a, b) => (a.lastModified - b.lastModified) || a.name.localeCompare(b.name)).slice(0, 4);
+  P.busy = true; P.msg = `${g}게임 사진 ${list.length}장을 줄이는 중…`; render();
+  let added = [];
+  try {
+    const imgs = await Promise.all(list.map(resizePhoto));
+    added = imgs.map(image => ({ id: ++PH_ID, g, image, rows: [], err: '', retried: false }));
+    P.games.push(...added); photoSort();
+    P.msg = `${g}게임 사진 ${list.length}장을 읽는 중…`; render();
+    let next = 0;
+    const worker = async () => { while (next < added.length) await photoOne(P, added[next++]); };
+    await Promise.all([worker(), worker(), worker()]);
+    photoAssign();
+    const bad = added.filter(G => photoBad(G) > 0);
+    if (bad.length) {
+      P.msg = `${bad.length}장은 점수가 안 맞아요. 정밀 모델로 자동으로 다시 읽는 중… (이 경우에만 약 30원씩)`; render();
+      for (const G of bad) await photoRetry(P, G);
+    }
+    photoAssign();
+    P.msg = `${g}게임 사진 ${list.length}장 · ${added.reduce((n, G) => n + G.rows.length, 0)}줄 읽음 · 누적 약 ${wonText(P.won)}원`;
+  } catch (e) { apiFail(e, '사진 인식'); P.msg = ''; P.games = P.games.filter(G => !added.includes(G)); if (S.draft) photoAssign(); }
+  P.busy = false; render();
+}
+// 사진 한 장만 다시 올려서 그 게임을 바꿈
+async function photoRedo(id, file) {
+  const P = S.photo, G = P.games && P.games.find(x => x.id === id);
+  if (!G || P.busy) return;
+  P.busy = true; P.msg = '사진을 읽는 중…'; render();
+  try {
+    G.image = await resizePhoto(file); G.retried = false; G.rows = [];
+    Object.keys(P.manual).forEach(k => { if (k.startsWith(G.id + '.')) delete P.manual[k]; });
+    await photoOne(P, G); photoAssign();
+    if (photoBad(G) > 0) { P.msg = '점수가 안 맞아요. 정밀 모델로 다시 읽는 중…'; render(); await photoRetry(P, G); }
+    photoAssign(); P.msg = `${G.g}게임 사진을 다시 읽었어요 · 누적 약 ${wonText(P.won)}원`;
+  } catch (e) { apiFail(e, '사진 인식'); P.msg = ''; }
+  P.busy = false; render();
+}
+async function photoRetryClick(id) {
+  const P = S.photo, G = P.games && P.games.find(x => x.id === id);
+  if (!G || P.busy) return;
+  P.busy = true; P.msg = '정밀 모델로 다시 읽는 중…'; render();
+  await photoRetry(P, G); photoAssign(); P.msg = `${G.g}게임을 정밀 모델로 다시 읽었어요 · 누적 약 ${wonText(P.won)}원`; P.busy = false; render();
+}
+
+async function photoSave() {
+  const P = S.photo, d = S.draft;
+  if (P.busy) return false;
+  const gs = P.games.filter(G => photoOk(G) > 0);
+  if (!gs.length) { alert('저장할 수 있는 줄이 없어요.'); return false; }
+  const fills = [];
+  gs.forEach(G => G.rows.forEach(r => { if (r.state === 'ok' && r.fill) fills.push([G.g, r]); }));
+  P.busy = true; P.msg = '저장 중…'; render();
+  try {
+    if (fills.length || !d.orig) {   // 점수가 비어 있던 칸은 프레임 합계로 채워 경기와 함께 저장 (서버가 프레임 합계와 시트 점수를 맞춰 보기 때문)
+      if (!d.rows.length) throw new Error('선수를 먼저 추가하세요.');
+      fills.forEach(([g, r]) => { const row = d.rows.find(x => x.player === r.player); row.scores[g - 1] = r.ev.total; });
+      d.games = Math.max(+d.games, ...gs.map(G => G.g));
+      const pl = matchPayload(d);
+      if (pl.err) throw new Error(pl.err);
+      await api({ action: 'save', orig: d.orig, match: pl.m, recs: pl.recs.map(({ id: _, ...r }) => r) });
+      d.orig = pl.id; d.id = pl.id;
+    }
+    let n = 0;
+    for (const G of gs) {
+      const ok = G.rows.filter(r => r.state === 'ok');
+      await api({ action: 'saveFrames', id: d.orig, game: G.g, rows: ok.map(r => ({ player: r.player, f: r.f })) });
+      ok.forEach(r => { r.saved = true; }); n += ok.length;
+    }
+    P.msg = `${n}줄 저장됨` + (fills.length ? ` · 비어 있던 점수 ${fills.length}칸 자동 입력` : '');
+    P.busy = false; photoAssign(); render(); return true;
+  } catch (e) { apiFail(e, '프레임 저장'); P.msg = ''; }
+  P.busy = false; if (S.photo) { photoAssign(); render(); }
+  return false;
+}
+// 아래 '저장' 한 번으로: 확인된 프레임 저장 → 경기 저장. 확인이 안 된 줄이 남아 있으면 먼저 물어봄
+async function photoPending() {
+  const P = S.photo;
+  if (!P || !P.games.length || P.busy) return true;
+  const ok = P.games.reduce((n, G) => n + photoOk(G), 0), todo = P.games.reduce((n, G) => n + G.rows.filter(r => r.state !== 'ok' && r.state !== 'saved').length, 0);
+  if (todo && !confirm(`${todo}줄은 이름이나 점수 확인이 안 돼서 프레임이 저장되지 않아요.
+그대로 저장할까요?`)) return false;
+  return ok ? await photoSave() : true;
+}
+
+function vPhoto(d) {
+  if (!REMOTE) return '<div class="ph note">사진 등록은 구글시트 서버 모드에서만 쓸 수 있어요.</div>';
+  const P = S.photo || (S.photo = photoNew());
+  const names = photoPool(d), pool = names;
+  const stat = Array.from({ length: d.games }, (_, i) => {
+    const g = i + 1, has = names.filter(n => scoreOf(d, n, g) != null);
+    return has.length ? `${g}게임 ${has.filter(n => frameOf(d.orig, n, g)).length}/${has.length}` : '';
+  }).filter(Boolean).join(' · ');
+  const head = `<div class="phh">사진 등록 (스트라이크·스페어 기록)</div><div class="note" style="margin:2px 0 8px">게임마다 그 게임 사진을 올리세요 (한 게임에 여러 장 가능) · 점수를 입력한 선수는 자동으로 이름이 붙고, 나머지는 줄마다 직접 고르거나 '첫 사진과 같은 순서' 버튼을 눌러요 · 사진은 저장하지 않고 프레임만 저장돼요${stat ? `<br>등록 현황: ${h(stat)}` : ''}</div>`;
+  const bd = { ok: ['ok', '점수 일치'], unnamed: ['warn', '이름 필요'], mismatch: ['err', '점수가 안 맞음'], invalid: ['err', '확인 필요'], dup: ['err', '중복 의심'], saved: ['ok', '저장됨'] };
+  let okN = 0, todo = 0, fillN = 0;
+  const cardOf = (G, n) => {
+    const ok = photoOk(G), bad = G.rows.filter(r => r.state !== 'ok' && r.state !== 'saved').length;
+    okN += ok; todo += bad; fillN += G.rows.filter(r => r.state === 'ok' && r.fill).length;
+    const sum = G.err ? `<span class="bd err">읽지 못함</span>` : bad ? `<span class="bd warn">${bad}줄 확인 필요</span>` : `<span class="bd ok">${G.rows.length}줄 확인 완료</span>`;
+    const rows = G.rows.map((r, i) => {
+      if (r.state === 'saved') return `<div class="prow saved"><div class="row" style="justify-content:space-between"><div><b>${h(r.player)}</b> <span class="note">끝 점수 ${r.ev.total}</span></div><span class="bd ok">저장됨</span></div></div>`;
+      const cum = r.ev.ok ? r.ev.cum : [];
+      const why = r.state === 'invalid' ? r.ev.error : r.state === 'dup' ? '같은 게임에 프레임이 똑같은 줄이 있어요. 진짜 다른 선수라면 이름을 직접 고르세요 (고르지 않으면 저장되지 않아요)' : r.state === 'mismatch' ? `프레임 합 ${r.ev.total}점 · 입력한 ${scoreOf(d, r.player, G.g)}점과 안 맞아요 (이름이나 프레임을 확인하세요)` : '';
+      const label = r.state === 'ok' ? (r.fill ? `점수 ${r.ev.total} 자동 입력` : '점수 일치') : bd[r.state][1];
+      return `<div class="prow ${r.state}"><div class="row" style="justify-content:space-between"><div><select data-ph-pick="${G.id}.${i}"><option value="">선수 선택</option>${pool.map(n => `<option ${n === r.player ? 'selected' : ''}>${h(n)}</option>`).join('')}</select> <span class="note">끝 점수 ${r.ev.ok ? r.ev.total : '-'}</span></div><span class="bd ${bd[r.state][0]}">${h(label)}</span></div>
+      ${why ? `<div class="note" style="margin:3px 0">${h(why)}</div>` : ''}
+      <div class="fr fh">${r.f.map((_, k) => `<div>${k + 1}</div>`).join('')}</div>
+      <div class="fr">${r.f.map((m, k) => `<div><input data-ph-f="${G.id}.${i}.${k}" value="${h(m)}" maxlength="3" autocapitalize="characters"><div class="cu">${cum[k] == null ? '' : cum[k]}</div></div>`).join('')}</div></div>`;
+    }).join('');
+    const retry = photoBad(G) > 0 && !G.retried ? `<button class="b" data-act="phretry" data-v="${G.id}" ${P.busy ? 'disabled' : ''}>정밀 재읽기</button>` : '';
+    const redo = `<label class="b filebtn sec ${P.busy ? 'dis' : ''}" style="padding:6px 10px;font-size:13px">다시 올리기<input type="file" accept="image/*" data-ph-redo="${G.id}" hidden ${P.busy ? 'disabled' : ''}></label>`;
+    const g0 = Math.min(...P.games.map(x => x.g)), isBase = P.games.find(x => x.g === g0) === G;
+    const same = !isBase && P.games.find(x => x.g === g0).rows.some(r => r.player) ? `<button class="b" style="padding:6px 10px;font-size:13px" data-act="phsame" data-v="${G.id}" ${P.busy ? 'disabled' : ''}>첫 사진과 같은 순서</button>` : '';
+    const del = `<button class="b sec" style="padding:6px 10px;font-size:13px" data-act="phdel" data-v="${G.id}" ${P.busy ? 'disabled' : ''}>지우기</button>`;
+    return `<div class="pgc"><div class="pgh"><span class="row"><b>사진 ${n}</b>${sum}</span><span class="row">${same}${retry}${redo}${del}</span></div>
+    ${G.err ? `<div class="note" style="margin:4px 0">${h(G.err)} · 사진을 다시 올려 주세요.</div>` : ''}${rows}</div>`;
+  };
+  const slots = Array.from({ length: Math.min(6, Math.max(1, +d.games || 1)) }, (_, i) => {
+    const g = i + 1, Gs = P.games.filter(G => G.g === g);
+    return `<div class="pgs"><div class="pgh"><b>${g}게임</b><label class="b pri filebtn ${P.busy ? 'dis' : ''}" style="padding:6px 10px;font-size:13px">＋ 사진 올리기 (여러 장 가능)<input type="file" accept="image/*" multiple data-ph-file="${g}" hidden ${P.busy ? 'disabled' : ''}></label></div>
+    ${Gs.length ? Gs.map((G, k) => cardOf(G, k + 1)).join('') : '<div class="note" style="margin:2px 0 6px">아직 사진 없음</div>'}</div>`;
+  }).join('');
+  const total = P.games.reduce((n, G) => n + G.rows.length, 0);
+  const banner = P.busy ? `<div class="note" style="margin:6px 0"><b>${h(P.msg)}</b></div>`
+    : !total ? (P.msg ? `<div class="note" style="margin:6px 0"><b>${h(P.msg)}</b></div>` : '')
+    : todo === 0 && okN === 0 ? `<div class="pbn ok"><b>모두 저장됐어요</b> <span>· ${h(P.msg)}</span></div>`
+    : todo === 0 ? `<div class="pbn ok"><b>${total}줄 모두 확인 완료</b> <span>· ${h(P.msg)}</span></div>`
+    : `<div class="pbn warn"><b>${todo}줄은 이름을 고르거나 확인해야 해요</b> <span>· ${h(P.msg)}</span></div>`;
+  const note = fillN ? `<div class="note" style="margin:6px 0 0">비어 있는 점수 ${fillN}칸은 프레임 합계로 채워서 경기와 함께 저장돼요.</div>` : '';
+  return `<div class="ph">${head}${banner}${slots}${note}
+  <div class="note" style="margin-top:8px">아래 저장을 누르면 프레임과 경기가 함께 저장돼요</div></div>`;
+}
+
+/* ============ 시즌MVP ============ */
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const sdev = a => Math.sqrt(mean(a.map(x => (x - mean(a)) ** 2)));
+// 선수별 프레임 합계: x 스트라이크, s 스페어, c 스페어 기회, g 프레임이 등록된 게임 수
+function frameStats(season) {
+  const dateOf = {}; DB.matches.forEach(m => dateOf[m.id] = m.date);
+  const fs = {};
+  (DB.frames || []).forEach(fr => {
+    const d = dateOf[fr.id]; if (!d || (season !== 'all' && seasonOf(d) !== +season)) return;
+    const ev = frEval(fr.f); if (!ev.ok) return;
+    const a = fs[fr.player] || (fs[fr.player] = { x: 0, s: 0, c: 0, g: 0, o: 0 });
+    a.x += ev.strikes; a.s += ev.spares; a.c += ev.chances; a.o += frameOpens(fr.f); a.g++;
+  });
+  return fs;
+}
+function awardList(season) {
+  const C = calc(season), L = Object.values(C.P).filter(p => p.n && !isHid(p.name, season) && !isNoRank(p.name, season));
+  const prev = season !== 'all' && +season > 1 ? calc(+season - 1).P : null;
+  const fs = frameStats(season);
+  const top = (list, key, dir, txt, note) => list.map(p => ({ name: p.name, val: key(p), txt: txt(p), note: note ? note(p) : '' }))
+    .sort((a, b) => dir * (b.val - a.val) || a.name.localeCompare(b.name));
+  const hiDate = p => (p.games.find(g => g.s === p.hi) || {}).date;
+  const A = [
+    { t: '에버왕', s: '최근 20게임 에버', r: top(L, p => p.avg20, 1, p => f1(p.avg20)) },
+    { t: '하이게임왕', s: '시즌 최고 점수', r: top(L, p => p.hi, 1, p => p.hi, p => hiDate(p) ? mdLabel(hiDate(p)) : '') },
+    { t: '스트라이크왕', s: `게임당 평균 스트라이크 (${STRIKE_MIN}게임 이상)`, fr: true, r: top(Object.entries(fs).map(([name, a]) => ({ name, ...a })).filter(a => a.x > 0 && a.g >= STRIKE_MIN), a => a.x / a.g, 1, a => (a.x / a.g).toFixed(1) + '개/게임', a => a.x + '개 · ' + a.g + '게임') },
+    { t: '스페어왕', s: `스페어 성공률 (기회 ${SPARE_MIN}회 이상)`, fr: true, r: top(Object.entries(fs).map(([name, a]) => ({ name, ...a })).filter(a => a.c >= SPARE_MIN), a => a.s / a.c, 1, a => (a.s / a.c * 100).toFixed(1) + '%', a => a.s + '/' + a.c) },
+    { t: '안정왕', s: '점수 기복이 가장 작은 선수', r: top(L.filter(p => p.n >= 10), p => sdev(p.games.map(g => g.s)), -1, p => '±' + sdev(p.games.map(g => g.s)).toFixed(1)) },
+    { t: '200클럽', s: '200점 이상 횟수', r: top(L.map(p => ({ ...p, c200: p.games.filter(g => g.s >= 200).length })).filter(p => p.c200 > 0), p => p.c200, 1, p => p.c200 + '회') },
+    { t: '승률왕', s: '팀전 판 승률 (10판 이상)', r: top(L.filter(p => p.gw + p.gl >= 10), p => p.gwr, 1, p => (p.gwr * 100).toFixed(1) + '%') },
+    { t: '성장왕', s: '(전시즌대비)', na: !prev, r: prev ? top(L.filter(p => p.n >= 5 && prev[p.name] && prev[p.name].n >= 5), p => p.avg - prev[p.name].avg, 1, p => { const v = p.avg - prev[p.name].avg; return (v >= 0 ? '+' : '') + v.toFixed(1); }) : [] }
+  ];
+  return { A, avg20: Object.fromEntries(L.map(p => [p.name, p.avg20])), frameGames: Object.values(fs).reduce((a, b) => a + b.g, 0) };
+}
+
+function vMvp() {
+  const { A, avg20, frameGames } = awardList(S.season);
+  // 부문별 순위 점수 (기본 1위 5점 · 2위 3점 · 3위 1점). 공동 순위는 같은 점수
+  const PTS = typeof MVP_POINTS !== 'undefined' ? MVP_POINTS : [5, 3, 1];
+  const tally = {};
+  A.forEach(a => a.r.forEach((x, k) => {
+    const rank = 1 + a.r.filter((y, j) => j < k && Math.abs(y.val - x.val) > 1e-9).length;
+    if (rank > PTS.length) return;
+    (tally[x.name] = tally[x.name] || { name: x.name, pts: 0, list: [] });
+    tally[x.name].pts += PTS[rank - 1]; tally[x.name].list.push({ t: a.t, rank, pt: PTS[rank - 1] });
+  }));
+  const ranked = Object.values(tally).sort((a, b) => b.pts - a.pts || (avg20[b.name] || 0) - (avg20[a.name] || 0));
+  const mvp = ranked[0];
+  const label = S.season === 'all' ? '전체' : 'Season ' + S.season;
+  let o = `<div class="row" style="margin-bottom:12px">${seasonSel()}</div>`;
+  if (mvp) {
+    const sum = mvp.list.slice().sort((a, b) => b.pt - a.pt).map(x => x.rank === 1 ? x.t : `${x.t.replace(/왕$/, '')} ${x.rank}위`).join(' · ');
+    const open = S.mvpOpen !== false;
+    const rows = ranked.map((p, i) => {
+      const on = S.mvpPl[p.name] != null ? S.mvpPl[p.name] : i === 0, nx = ranked[i + 1];
+      const tie = nx && nx.pts === p.pts ? `<div class="tie">${h(nx.name)}와 ${p.pts}점 동점 → 에버(${f1(avg20[p.name] || 0)} 대 ${f1(avg20[nx.name] || 0)})로 앞섬</div>` : '';
+      return `<div class="pl${i === 0 ? ' first' : ''}${on ? ' on' : ''}" data-act="mvppl" data-v="${h(p.name)}"><div class="ph1"><span class="n">${i + 1}</span><span class="nm">${h(p.name)}</span><span class="pt">${p.pts}점</span></div><div class="plbd">${p.list.slice().sort((a, b) => b.pt - a.pt).map(x => `<div class="br"><span>${x.t} ${x.rank}위</span><b>+${x.pt}</b></div>`).join('')}${tie}</div></div>`;
+    }).join('');
+    o += `<div class="hero mv${open ? ' open' : ''}" data-act="mvptoggle"><div class="mvtop"><div><span class="tag2">시즌 MVP</span><span class="hs">종합 점수 1위</span></div><span class="hs">${open ? '▲' : '▼'}</span></div><div class="hn">${h(mvp.name)} <span class="mvp-pt">${mvp.pts}점</span></div><div class="hs">${h(sum)}</div><div class="mvpanel"><div class="hs" style="margin:2px 0 6px">부문별 ${PTS.map((p, i) => `${i + 1}위 ${p}점`).join(' · ')} 합산 (동점이면 최근 20게임 에버가 높은 쪽)</div>${rows}</div></div>`;
+  } else o += '<div class="card">이 시즌 기록이 없습니다.</div>';
+  o += '<div class="agrid">' + A.map((a, i) => {
+    const wide = i === A.length - 1 && A.length % 2 === 1;
+    const open = !!S.awOpen[a.t] && a.r.length > 0;
+    const one = x => `${h(x.txt)}${x.note ? ` · ${h(x.note)}` : ''}`;
+    const body = a.na ? '<div class="a1 mut">해당 없음</div>' : a.r.length ? (open
+      ? `<div class="aall">${a.r.map((x, k) => `<div class="arow${k === 0 ? ' first' : ''}"><span class="an">${k + 1}</span><span class="anm"><div>${h(x.name)}</div>${x.note ? `<div class="ax">${h(x.note)}</div>` : ''}</span><b>${h(x.txt)}</b></div>`).join('')}</div>`
+      : `<div class="a1">${h(a.r[0].name)} <span>${h(a.r[0].txt)}</span></div>${a.r[0].note ? `<div class="a2">${h(a.r[0].note)}</div>` : ''}<div class="a2">${a.r.slice(1, 3).map((x, k) => `${k + 2} ${h(x.name)} · ${one(x)}`).join('<br>')}</div>`) : `<div class="a1 mut">${a.fr ? '프레임 사진이 쌓이면 표시돼요' : '기준을 채운 선수가 없어요'}</div>`;
+    const can = !a.na && a.r.length > 0;
+    return `<div class="aw${wide ? ' wide' : ''}${open ? ' open' : ''}"${can ? ` data-act="awtoggle" data-v="${a.t}"` : ''}><div class="at">${a.t}${can ? `<i class="chev">${open ? '▲' : '▼'}</i>` : ''}<small>${a.s}</small></div>${body}</div>`;
+  }).join('') + '</div>';
+  return o + `<div class="note" style="margin:8px 2px">${label} 기준. 스트라이크·스페어는 프레임 사진이 등록된 게임만 집계해요 (현재 ${frameGames}게임). 스트라이크·스페어에는 10프레임 보너스 구도 포함돼요.</div>`;
+}
+
+/* ============ 렌더/이벤트 ============ */
+/* ============ 레인(볼링장) 분석 — 테스트 시안 ============ */
+function laneData(season) {
+  const M = {}; DB.matches.forEach(m => { if (season === 'all' || seasonOf(m.date) === +season) M[m.id] = m; });
+  const V = {};   // 볼링장 -> { all:[점수], by:{선수:[점수]}, fr:{선수:{g,x,s,o}} }
+  const v = pl => V[pl] || (V[pl] = { all: [], by: {}, fr: {} });
+  DB.recs.forEach(r => { const m = M[r.id]; if (!m) return; const x = v(m.place || '미상'); (r.scores || []).forEach(s => { if (!(s > 0)) return; x.all.push(s); (x.by[r.player] = x.by[r.player] || []).push(s); }); });
+  (DB.frames || []).forEach(fr => { const m = M[fr.id]; if (!m) return; const ev = frEval(fr.f); if (!ev.ok) return; const x = v(m.place || '미상'); const a = (x.fr[fr.player] = x.fr[fr.player] || { g: 0, x: 0, s: 0, o: 0 }); a.g++; a.x += ev.strikes; a.s += ev.spares; a.o += frameOpens(fr.f); });
+  return V;
+}
+const avgOf = a => a.length ? a.reduce((p, c) => p + c, 0) / a.length : 0;
+function vLane() {
+  if (S.laneMode !== 'stat') return vAim();   // 볼링장 분석은 화면에서 뺐음(코드는 보관, S.laneMode='stat'로만 접근)
+  const ls = S.laneSeason || 'all', V = laneData(ls), names = Object.keys(V).sort((a, b) => V[b].all.length - V[a].all.length);
+  const pls = [...new Set(DB.recs.map(r => r.player))].sort();
+  if (!S.lanePl || !pls.includes(S.lanePl)) S.lanePl = pls.includes(S.player) ? S.player : pls[0];
+  const pl = S.lanePl;
+  let o = seg + `<div class="row" style="margin-bottom:12px;gap:8px"><select data-bind="laneSeason"><option value="all" ${ls === 'all' ? 'selected' : ''}>전체</option>${Array.from({ length: latestSeason() }, (_, i) => latestSeason() - i).map(n => `<option value="${n}" ${ls == n ? 'selected' : ''}>Season ${n}</option>`).join('')}</select><select data-bind="lanePl">${pls.map(n => `<option ${n === pl ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+  if (!names.length) return o + '<div class="card"><div class="note">이 시즌에는 기록이 없어요.</div></div>';
+  const all = names.map(n => avgOf(V[n].all)), hi = Math.max(...all), lo = Math.min(...all);
+  o += `<div class="card"><h2>볼링장별 전체 평균</h2><table><tr><th style="text-align:left">볼링장</th><th>게임</th><th>평균</th><th>최고</th></tr>${names.map((n, i) => `<tr><td style="text-align:left"><b>${n}</b>${V[n].all.length < 10 ? ' <span class="chip">표본 적음</span>' : ''}<div class="bar" style="margin-top:4px;width:${hi === lo ? 100 : 40 + 60 * (all[i] - lo) / (hi - lo)}%"><i style="width:100%"></i></div></td><td style="text-align:center">${V[n].all.length}</td><td style="text-align:center"><b>${all[i].toFixed(1)}</b></td><td style="text-align:center">${Math.max(...V[n].all)}</td></tr>`).join('')}</table></div>`;
+  const mine = names.filter(n => (V[n].by[pl] || []).length), pAll = avgOf([].concat(...mine.map(n => V[n].by[pl])));
+  o += `<div class="card"><h2>${pl} · 볼링장별</h2>`;
+  if (!mine.length) o += '<div class="note">이 시즌 기록이 없어요.</div>';
+  else {
+    const best = mine.filter(n => V[n].by[pl].length >= 3).sort((a, b) => avgOf(V[b].by[pl]) - avgOf(V[a].by[pl]))[0];
+    o += `<table><tr><th style="text-align:left">볼링장</th><th>게임</th><th>평균</th><th>내 평균 대비</th></tr>${mine.map(n => { const a = avgOf(V[n].by[pl]), d = a - pAll, k = V[n].by[pl].length; return `<tr><td><b>${n}</b>${k < 3 ? ' <span class="chip">표본 적음</span>' : ''}</td><td style="text-align:center">${k}</td><td style="text-align:center"><b>${a.toFixed(1)}</b></td><td style="text-align:center;font-weight:800;color:${d >= 0 ? 'var(--blue)' : '#c0392b'}">${d >= 0 ? '+' : ''}${d.toFixed(1)}</td></tr>`; }).join('')}</table>`;
+    o += `<div class="note" style="margin-top:8px">내 전체 평균 ${pAll.toFixed(1)}점 기준.${best ? ` 가장 잘 맞는 곳은 <b>${best}</b>예요 (3게임 이상 기준).` : ''}</div>`;
+  }
+  o += '</div>';
+  const fr = names.filter(n => V[n].fr[pl]);
+  o += `<div class="card"><h2>${pl} · 스트라이크·스페어</h2>`;
+  if (!fr.length) o += '<div class="note">프레임 사진이 등록된 게임이 아직 없어요.</div>';
+  else o += `<table><tr><th style="text-align:left">볼링장</th><th>사진 게임</th><th>스트라이크</th><th>스페어</th><th>오픈</th></tr>${fr.map(n => { const a = V[n].fr[pl]; return `<tr><td><b>${n}</b></td><td style="text-align:center">${a.g}</td><td style="text-align:center">${(a.x / a.g).toFixed(1)}</td><td style="text-align:center">${(a.s / a.g).toFixed(1)}</td><td style="text-align:center">${(a.o / a.g).toFixed(1)}</td></tr>`; }).join('')}</table><div class="note" style="margin-top:8px">게임당 평균 개수예요. 프레임 사진이 등록된 게임만 집계해요.</div>`;
+  o += '</div>';
+  return o + '<div class="note" style="margin:8px 2px">지금은 볼링장 단위로만 분석해요. 레인 번호를 기록하면 레인별 분석도 가능해져요.</div>';
+}
+/* ============ 레인 공략 (패턴표 오일 지도 + 공 굴리기 시뮬레이션, 경험칙 기반·AI 아님) ============
+ * 공은 1/2ft씩 굴러가며 옆으로 가는 속도(v, 보드/ft)가 바뀐다. 바뀌는 양 = 훅 세기(A) × 그 자리의 마찰.
+ * 마찰은 오일 지도(두꺼우면 미끄러짐, 얇거나 없으면 잡힘)에서 읽는다. 서는 보드마다 포켓(17.5)에 닿는 첫 방향을 찾아서
+ * 타깃·꺾임 지점·진입 속도를 구하고, 공 움직임에 맞는 추천 라인을 고른다. */
+const AIM_FWD = [[4, 4, 3, 14, 0, 3.9], [7, 6, 3, 18, 3.9, 11.5], [9, 8, 4, 18, 11.5, 21.7], [10, 10, 2, 22, 21.7, 27.9], [12, 11, 2, 26, 27.9, 35.2], [14, 15, 2, 26, 35.2, 42.5], [2, 2, 0, 26, 42.5, 45]];   // [시작L, 끝R, 로드수, 속도, 시작ft, 끝ft]
+const AIM_REV = [[2, 2, 0, 22, 38, 45], [13, 13, 4, 22, 25.6, 38], [11, 11, 3, 22, 16.3, 25.6], [10, 9, 2, 22, 10.1, 16.3], [9, 8, 2, 18, 5, 10.1], [2, 2, 0, 14, 0, 5]];
+const AIM_MAPS = new Map();
+function aimMapOf(P) {   // 왼쪽에서 센 보드(1~39) × 1ft 칸의 오일 두께 = 로드수 ÷ 구간 길이 (패턴마다 한 번만 계산)
+  if (AIM_MAPS.has(P)) return AIM_MAPS.get(P);
+  const rows = (P.fwd || []).concat(P.rev || []), rng = r => [r[0], 40 - r[1]], m = []; let mx = 0, n = Math.ceil(P.len || 45);
+  rows.forEach(r => { n = Math.max(n, Math.ceil(Math.max(r[4], r[5]))); });
+  n = Math.min(n, 60);
+  for (let f = 0; f < n; f++) { const row = []; for (let b = 1; b <= 39; b++) { let d = 0;
+    rows.forEach(r => { const g = rng(r), lo = Math.min(r[4], r[5]), hi = Math.max(r[4], r[5]); if (hi > lo && b >= g[0] && b <= g[1] && f + .5 >= lo && f + .5 < hi) d += r[2] / (hi - lo); });
+    row.push(d); mx = Math.max(mx, d); } m.push(row); }
+  const M = { m, mx: mx || 1, n }; AIM_MAPS.set(P, M); return M;
+}
+const AIM_PATS = {
+  anchus: { name: '앵커스 하우스 A', sub: '2026 JINSEUNG A TYPE (KEGEL FLEX)', len: 45, map: true, info: [['오일 길이', '45 ft'], ['리버스 브러시', '38 ft'], ['정방향 오일', '19.05 mL'], ['역방향 오일', '10.45 mL'], ['총 오일', '29.5 mL'], ['보드당', '50 ul'], ['컨디셔너', 'RUBY'], ['탱크', 'A only']], ratio: '바깥(3~7번)은 가운데보다 9배 건조, 중간(8~12번) 1.8배, 안쪽(13~17번) 1.0배. 가운데는 거의 평평하고 바깥은 급하게 건조.' },
+  s36: { name: '일반 하우스 · 짧음', sub: '약 36ft', len: 36 },
+  m40: { name: '일반 하우스 · 중간', sub: '약 40ft', len: 40 },
+  l44: { name: '일반 하우스 · 긴', sub: '약 44ft', len: 44 }
+};
+AIM_PATS.anchus.fwd = AIM_FWD; AIM_PATS.anchus.rev = AIM_REV;
+const AIM_CUSTOM = new Map();   // 서버에서 받은 패턴 하나당 객체 하나 (오일 지도 캐시용)
+function aimPatsAll() {   // 기본 패턴 + 관리자가 추가한 '내 패턴'
+  const all = { ...AIM_PATS };
+  (DB.patterns || []).forEach(c => {
+    const sig = JSON.stringify(c); let P = AIM_CUSTOM.get(c.id);
+    if (!P || P.sig !== sig) {
+      const rev = (c.rev || []).filter(r => r[2] > 0).reduce((a, r) => Math.max(a, r[5], r[4]), 0);
+      P = { sig, id: c.id, custom: true, name: c.name, sub: c.len + 'ft', len: c.len, map: !!((c.fwd || []).length || (c.rev || []).length), fwd: c.fwd || [], rev: c.rev || [], revFt: rev,
+        info: [['오일 길이', c.len + ' ft']].concat(c.ratio ? [['오일 비율', c.ratio]] : [], rev ? [['리버스 브러시', rev + ' ft']] : [], (c.info || []).map(x => [x[0], x[1]])) };
+      AIM_CUSTOM.set(c.id, P);
+    }
+    all['c_' + c.id] = P;
+  });
+  return all;
+}
+const AIM_HM = { 원핸드: 1, 덤리스: 1.05, 투핸드: 1.15 };
+const AIM_Q = { '스트레이트': { m: .6, rpm: 150, t: '거의 직선' }, '소프트 훅': { m: .9, rpm: 240, t: '살짝 부드럽게 안쪽으로 말림' }, '훅': { m: 1.15, rpm: 330, t: '바깥으로 나갔다가 안쪽으로 돌아옴' }, '백업': { m: -.6, rpm: 150, t: '일반 훅과 반대 방향으로 휘어짐' } };
+const aimClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function aimFric(W, d, x) {   // 그 자리의 마찰(0.04 미끄러움 ~ 1 잡힘)
+  const n = W.L ? x : 40 - x; let th = 0;
+  if (W.P.map) { const M = aimMapOf(W.P); if (d < M.n) th = M.m[Math.floor(d)][aimClamp(Math.round(n) - 1, 0, 38)] / M.mx; }
+  else { const e = W.len - 31, prof = aimClamp((Math.min(x, 40 - x) - e + 3) / 5, 0, 1); th = d < W.len - 4 ? prof : d < W.len ? prof * .5 : 0; }
+  return W.mu0 + (1 - W.mu0) * Math.pow(1 - aimClamp(th, 0, 1), 2);
+}
+function aimSim(W, s, m0) {
+  let x = s, v = m0, mn = s, mx = s, dm = 0; const pts = [[0, x]], st = .5;
+  for (let d = 0; d < 60; d += st) { v += W.A * aimFric(W, d + st / 2, x) * st; x += v * st; if (x < mn) { mn = x; dm = d + st; } if (x > mx) mx = x; if (Math.round((d + st) * 2) % 2 === 0) pts.push([d + st, x]); }
+  return { x60: x, v60: v, mn, mx, dm, pts };
+}
+function aimSolve(W, s) {   // 서는 보드 s에서 포켓(17.5)에 닿는 처음 방향(m0)을 이분법으로 찾기
+  let lo = -2.5, hi = 1.2; const f = m => aimSim(W, s, m).x60 - 17.5;
+  if (f(lo) > 0 || f(hi) < 0) return null;
+  for (let i = 0; i < 28; i++) { const mid = (lo + hi) / 2; if (f(mid) > 0) hi = mid; else lo = mid; }
+  const m0 = (lo + hi) / 2, r = aimSim(W, s, m0); r.m0 = m0; r.s = s; r.arrow = s + m0 * 15; r.noBreak = r.dm < 3 || W.A < 0;
+  const vv = W.A < 0 ? -r.v60 : r.v60; r.ok = r.mn >= 3 && r.mx <= 37 && vv >= .2 && vv <= 1.4; return r;
+}
+function aimBest(W) {   // 가능한 시작 보드 중 진입 속도 0.6 보드/ft(≈3°)에 가깝고 너무 일찍 꺾이지 않는 라인
+  let best = null, lo = 99, hi = 0;
+  for (let s = 5; s <= 35; s++) { const r = aimSolve(W, s); if (!r || !r.ok) continue; lo = Math.min(lo, s); hi = Math.max(hi, s);
+    let ex = 0; for (let d = 0; d < Math.min(45, W.len); d += 3) ex += 1 - (aimFric(W, d, r.pts[d][1]) - W.mu0) / (1 - W.mu0); ex /= Math.min(45, W.len) / 3;   // 오일 위를 지나는 평균 정도(0~1)
+    r.cost = Math.abs((W.A < 0 ? -r.v60 : r.v60) - .6) * 3 + (r.noBreak ? 0 : Math.max(0, 36 - r.dm) * .06) + Math.max(0, s - 22) * .15 + ex * 1.2; if (!best || r.cost < best.cost) best = r; }
+  return best ? { rec: best, lo, hi } : null;
+}
+
+/* ============ 오일 패턴 추가 (관리자만): 사진 → AI가 읽기 → 확인·수정 → 저장 ============ */
+function patAdminHtml(P) {
+  if (!S.owner) return '';
+  const F = S.patForm;
+  if (!F) return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="b" data-act="patadd">＋ 패턴 추가 (사진)</button>${P.custom ? `<button class="b" data-act="patedit">✏️ 수정</button><button class="b" data-act="patdel">🗑 삭제</button>` : ''}</div>`;
+  const num = (path, v, w) => `<input type="number" step="any" data-pf="${path}" value="${v}" style="width:${w || 52}px;padding:4px 0;text-align:center;font-size:13px">`;
+  const tbl = (key, title) => `<div style="font-size:12.5px;color:var(--mut);font-weight:700;margin:10px 0 4px">${title}</div><div style="overflow-x:auto"><table style="text-align:center;font-size:12px"><tr style="color:var(--mut)"><td>왼쪽</td><td>오른쪽</td><td>로드</td><td>속도</td><td>시작ft</td><td>끝ft</td><td></td></tr>${F.d[key].map((r, i) => `<tr>${r.map((v, k) => `<td>${num(key + '.' + i + '.' + k, v, 34)}</td>`).join('')}<td><button class="b" data-act="patrowdel" data-v="${key}.${i}" style="padding:2px 4px">✕</button></td></tr>`).join('')}</table></div><button class="b" data-act="patrowadd" data-v="${key}" style="margin-top:4px">＋ 줄 추가</button>`;
+  if (F.step === 'pick') return `<div class="card" style="margin-top:10px;background:var(--zebra)"><div style="font-weight:800;margin-bottom:6px">${F.d && F.id ? '패턴 수정' : '패턴 추가'}</div><div style="font-size:13px;color:var(--mut);line-height:1.5;margin-bottom:8px">패턴 시트(케겔 패턴 화면 등) 사진을 올리면 AI가 길이·비율·오일 구간표를 읽어요. 읽은 뒤 꼭 확인해 주세요.</div><input type="file" accept="image/*" data-pat-file style="width:100%"><div style="margin-top:8px"><button class="b" data-act="patcancel">취소</button></div></div>`;
+  if (F.step === 'busy') return `<div class="card" style="margin-top:10px;background:var(--zebra);font-weight:800">AI가 패턴 사진을 읽는 중…</div>`;
+  return `<div class="card" style="margin-top:10px;background:var(--zebra)"><div style="font-weight:800;margin-bottom:6px">${F.id ? '패턴 수정' : '읽은 내용 확인'}</div>${F.msg ? `<div class="note" style="margin-bottom:6px">${h(F.msg)}</div>` : ''}
+    <div style="font-size:12.5px;color:var(--mut);font-weight:700">이름</div><input type="text" data-pf="name" value="${h(F.d.name)}" style="width:100%">
+    <div style="display:flex;gap:10px;margin-top:8px"><div style="flex:1"><div style="font-size:12.5px;color:var(--mut);font-weight:700">오일 길이(ft)</div>${num('len', F.d.len, 80)}</div><div style="flex:1"><div style="font-size:12.5px;color:var(--mut);font-weight:700">오일 비율</div><input type="text" data-pf="ratio" value="${h(F.d.ratio || '')}" style="width:80px" placeholder="1:2.6"></div></div>
+    ${tbl('fwd', '정방향 오일 구간 (왼쪽·오른쪽 = 시작 보드, 끝 보드)')}${tbl('rev', '리버스 오일 구간')}
+    <div class="note" style="margin-top:8px">구간표를 비워 두면 길이만으로 단순하게 계산해요.</div>
+    <div style="display:flex;gap:6px;margin-top:10px"><button class="b" data-act="patcancel">취소</button><button class="b pri" data-act="patsave" style="flex:1">저장</button></div></div>`;
+}
+const patRows = rows => (rows || []).map(r => [+r.startL || 0, +r.endR || 0, +r.loads || 0, +r.speed || 0, +r.startFt || 0, +r.endFt || 0]);
+async function patRead(file) {
+  S.patForm = { step: 'busy' }; render();
+  try {
+    const image = await resizePhoto(file);
+    const j = await api({ action: 'readPattern', image, mediaType: 'image/jpeg' }), r = j.pattern.data;
+    S.patForm = { step: 'edit', d: { name: r.name || '', len: +r.lengthFt || 40, ratio: r.ratio || '', fwd: patRows(r.forward), rev: patRows(r.reverse), info: (r.info || []).map(x => [x.k, x.v]) }, msg: 'AI가 읽은 값이에요. 숫자가 맞는지 사진과 비교해서 고쳐 주세요.' };
+  } catch (e) { S.patForm = { step: 'pick', msg: e.message }; alert(e.message); }
+  render();
+}
+async function patSave() {
+  const F = S.patForm; if (!F || F.step !== 'edit') return;
+  const d = F.d; if (!String(d.name).trim()) return alert('패턴 이름을 입력하세요.');
+  if (!(+d.len >= 20 && +d.len <= 60)) return alert('오일 길이는 20~60ft 사이로 입력하세요.');
+  try { await api({ action: 'savePattern', pattern: { id: F.id || '', name: d.name, len: +d.len, ratio: d.ratio, fwd: d.fwd, rev: d.rev, info: d.info } }); }
+  catch (e) { return alert(e.message); }
+  const mine = (DB.patterns || []).find(x => x.name === String(d.name).trim() && x.len === +d.len);
+  if (mine) S.aimPat = 'c_' + mine.id;
+  S.patForm = null; render();
+}
+async function patDelete(id) {
+  try { await api({ action: 'deletePattern', id }); } catch (e) { return alert(e.message); }
+  S.aimPat = 'anchus'; render();
+}
+document.addEventListener('input', e => {
+  const t = e.target, F = S.patForm; if (!t.dataset || !t.dataset.pf || !F || !F.d) return;
+  const k = t.dataset.pf.split('.');
+  if (k.length === 1) F.d[k[0]] = t.type === 'number' ? t.value : t.value;
+  else F.d[k[0]][+k[1]][+k[2]] = +t.value;
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (t.dataset && t.dataset.patFile !== undefined) { const f = t.files && t.files[0]; t.value = ''; if (f) patRead(f); }
+});
+
+
+/* ============ 분석: 관련 유튜브 영상 (서버가 유튜브에서 찾아 줌, 앱 안에서 재생) ============ */
+const YT_TERMS = { 스트레이트: '스트레이트', '소프트 훅': '소프트 훅', 훅: '훅', 백업: '백업' };
+function ytKey(R, P) { return [R.q, R.st, P === AIM_PATS.anchus ? 'anchus' : 'house'].join('|'); }
+function ytSearchUrl(R, P) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`볼링 ${R.st} ${R.q} ${P === AIM_PATS.anchus ? '앵커스 패턴 ' : ''}라인 공략`); }
+function ytLoad(R, P) {
+  const k = ytKey(R, P); S.yt = S.yt || {};
+  if (S.yt[k] || !REMOTE) return;
+  S.yt[k] = { loading: true };
+  api({ action: 'ytSearch', motion: R.q, style: R.st, pat: P === AIM_PATS.anchus ? 'anchus' : 'house' })
+    .then(j => { S.yt[k] = { items: (j.videos || []).slice(0, 4) } })
+    .catch(e => { S.yt[k] = { err: /알 수 없는/.test(e.message) ? '서버에 영상 검색 기능이 아직 설치되지 않았어요.' : e.message }; })
+    .finally(() => { if (S.tab === 'lane') render(); });
+}
+function ytCard(R, P) {
+  const k = ytKey(R, P), Y = (S.yt || {})[k]; ytLoad(R, P);
+  const link = `<a href="${ytSearchUrl(R, P)}" target="_blank" rel="noopener" style="font-size:13px;color:var(--blue)">유튜브에서 직접 검색 ›</a>`;
+  let b;
+  if (!REMOTE) b = '<div class="note">서버에 연결되어 있을 때만 자동으로 찾아요.</div>';
+  else if (!Y || Y.loading) b = '<div class="note">관련 영상을 찾는 중…</div>';
+  else if (Y.err) b = `<div class="note">${h(Y.err)}</div>`;
+  else if (!Y.items.length) b = '<div class="note">관련 영상을 찾지 못했어요.</div>';
+  else b = Y.items.map(v => S.ytOpen === v.id
+    ? `<div style="margin-bottom:10px"><div style="position:relative;padding-top:56.25%;border-radius:8px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><div style="font-size:13px;margin-top:4px;line-height:1.4">${h(v.title)}</div></div>`
+    : `<div data-act="ytplay" data-v="${h(v.id)}" style="display:flex;gap:10px;margin-bottom:10px;cursor:pointer"><div style="flex:none;width:120px;height:68px;border-radius:6px;background:#2a2f3a url('${h(v.thumb)}') center/cover;position:relative"><span style="position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;padding:1px 5px;border-radius:4px">▶</span></div><div style="font-size:13.5px;line-height:1.4"><div style="font-weight:700">${h(v.title)}</div><div style="color:var(--mut);font-size:12px;margin-top:2px">${h(v.ch)}</div></div></div>`).join('');
+  return `<div class="card"><h2>관련 영상</h2><div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">${h(R.st)} · ${h(R.q)}${P === AIM_PATS.anchus ? ' · 앵커스 패턴' : ''} 조건으로 유튜브에서 자동으로 찾았어요.</div>${b}<div style="margin-top:4px">${link}</div></div>`;
+}
+
+function aimWorld(P, q, st, mph, rpm, L) { const hook = rpm / mph * AIM_Q[q].m * AIM_HM[st]; return { P, len: P.len, L, hook, A: .0013 * hook, mu0: .04 }; }
+function aimCalc() {
+  const P = aimPatsAll()[S.aimPat] || AIM_PATS.anchus, st = AIM_HM[S.aimStyle] ? S.aimStyle : '덤리스', q = AIM_Q[S.aimQ] ? S.aimQ : '훅', L = S.aimHand === 'L';
+  const kmh = aimClamp(+S.aimKmh || 26, 15, 40), mph = kmh / 1.609, unk = !!S.aimRpmUnk;
+  const rpmOf = qq => unk ? AIM_Q[qq].rpm + (st === '투핸드' ? 80 : st === '덤리스' ? 20 : 0) : (+S.aimRpm || 300), rpm = rpmOf(q);
+  const W = aimWorld(P, q, st, mph, rpm, L), hook = W.hook, band = hook < 0 ? 0 : hook < 11 ? 0 : hook < 17 ? 1 : hook < 24 ? 2 : 3;
+  const bn = hook < 0 ? '백업 (반대 방향 휘어짐)' : ['훅이 적은 편', '훅이 보통', '훅이 많은 편', '훅이 아주 많은 편'][band];
+  const B = aimBest(W), rec = B && B.rec, man = S.aimStandMode === 'manual';
+  const stand = man ? aimClamp(+S.aimStand || (rec ? rec.s : 20), 5, 35) : (rec ? rec.s : 20);
+  const cur = aimSolve(W, stand), ok = !!(cur && cur.ok);
+  const lv = aimClamp(Math.round((P.len - 36) / 3 + (14 - hook) / 4), 0, 4);
+  const ball = ['매끈한 표면 (광택) · 약한 커버', '부드러운 표면 · 약~중간 커버', '중간 표면 · 중간 커버', '거친 표면 · 강한 커버', '아주 거친 표면 · 강한 커버+강한 코어'][lv];
+  const byQ = Object.keys(AIM_Q).map(qq => { const b = aimBest(aimWorld(P, qq, st, mph, rpmOf(qq), L)); return { q: qq, rec: b && b.rec }; });
+  const tips = [];
+  if (kmh >= 31) tips.push('구속이 빠른 편이라 공이 늦게 꺾여요. 시작 위치를 바깥쪽으로 1~2보드 옮기거나 속도를 줄여 보세요.');
+  if (kmh <= 21) tips.push('구속이 느린 편이라 공이 일찍 꺾여요. 시작 위치를 안쪽으로 1~2보드 옮기거나 한 단계 매끈한 공을 고려해 보세요.');
+  if (rpm < 200 && q !== '스트레이트') tips.push('회전수가 낮아서 이 패턴 길이에서는 끝까지 미끄러질 수 있어요.');
+  if (rpm > 450) tips.push('회전수가 높아요. 오일이 마르면 공이 급하게 꺾이니 한 단계 약한 공이나 더 안쪽 라인이 안전해요.');
+  if (P === AIM_PATS.anchus && cur && cur.mn < 10 && !cur.noBreak) tips.push('이 패턴은 바깥쪽이 매우 건조해서, 바깥으로 나가는 라인은 공이 일찍 말려 힘이 빠질 수 있어요. 더 안쪽 시작 위치를 보세요.');
+  tips.push('공이 일찍 꺾여서 힘이 빠지면: 시작·타깃을 안쪽(가운데쪽)으로 2보드 옮기세요.');
+  tips.push('끝까지 미끄러지면: 바깥(가터쪽)으로 2보드 옮기거나 한 단계 거친 공으로 바꾸세요.');
+  tips.push('게임을 5~8게임 이어서 치면 안쪽 오일이 닳아서(트랜지션) 공이 일찍 꺾여요. 점점 안쪽으로 옮기는 걸 준비하세요.');
+  return { P, W, st, q, kmh, mph, rpm, unk, hook, band, bn, len: P.len, rec, lo: B && B.lo, hi: B && B.hi, man, stand, cur, ok, ball, byQ, tips, L };
+}
+function aimSvg(R) {
+  const L = R.L, P = R.P, X0 = 36, W = 262, BW = W / 39, Y0 = 440, Y1 = 26, PPF = (Y0 - Y1) / 70;
+  const bx = b => L ? X0 + (b - .5) * BW : X0 + (39 - b + .5) * BW, fy = ft => Y0 - ft * PPF;
+  let s = '';
+  if (P.map) {
+    const M = aimMapOf(P);
+    for (let n = 1; n <= 39; n++) { let run = null;
+      for (let f = 0; f <= M.n; f++) { const o = f < M.n ? (.05 + Math.min(1, M.m[f][n - 1] / M.mx) * .8).toFixed(2) : null;
+        if (run && run.o === o) { run.e = f + 1; continue; }
+        if (run && run.o !== null) s += `<rect x="${(X0 + (n - 1) * BW).toFixed(1)}" y="${fy(run.e).toFixed(1)}" width="${(BW + .3).toFixed(1)}" height="${((run.e - run.s) * PPF + .3).toFixed(1)}" fill="#378ADD" fill-opacity="${run.o}"/>`;
+        run = { o, s: f, e: f + 1 }; } }
+  } else s += `<rect x="${X0}" y="${fy(R.len - 4)}" width="${W}" height="${(R.len - 4) * PPF}" fill="#378ADD" fill-opacity=".5"/><rect x="${X0}" y="${fy(R.len)}" width="${W}" height="${4 * PPF}" fill="#378ADD" fill-opacity=".25"/>`;
+  s += `<rect x="${X0}" y="${Y1}" width="${W}" height="${Y0 - Y1}" fill="none" stroke="#8a97ad"/>`;
+  [0, 10, 20, 30, 40, 50, 60].forEach(f => { s += `<line x1="${X0 - 4}" x2="${X0}" y1="${fy(f)}" y2="${fy(f)}" stroke="#8a97ad"/><text x="${X0 - 7}" y="${fy(f) + 4}" text-anchor="end" font-size="11" fill="#5b6678">${f}</text>`; });
+  s += `<line x1="${X0}" x2="${X0 + W}" y1="${fy(R.len)}" y2="${fy(R.len)}" stroke="#5b6678" stroke-dasharray="3 3"/><text x="${X0 + W - 3}" y="${fy(R.len) - 4}" text-anchor="end" font-size="11" fill="#111827">오일 끝 ${R.len}ft</text>`;
+  const rvf = P.revFt != null ? P.revFt : 38;
+  if (P.map && rvf > 0) s += `<line x1="${X0}" x2="${X0 + W}" y1="${fy(rvf)}" y2="${fy(rvf)}" stroke="#5b6678" stroke-dasharray="1 3"/><text x="${X0 + 3}" y="${fy(rvf) - 3}" font-size="10" fill="#111827">리버스 ${rvf}ft</text>`;
+  [5, 10, 15, 20, 25, 30, 35].forEach(b => { const x = bx(b), y = fy(15); s += `<path d="M${x} ${y - 5} L${x - 3.5} ${y + 3} L${x + 3.5} ${y + 3} Z" fill="#111827"/>`; });
+  [1, 5, 10, 15, 20, 25, 30, 35, 39].forEach(b => { s += `<text x="${bx(b)}" y="${Y0 + 15}" text-anchor="middle" font-size="10" fill="#5b6678">${b}</text>`; });
+  [[0, 0, 1], [-6, 1, 2], [6, 1, 3], [-12, 2, 4], [0, 2, 5], [12, 2, 6], [-18, 3, 7], [-6, 3, 8], [6, 3, 9], [18, 3, 10]].forEach(p => { const px = bx(20) + p[0] / 1.064 * BW, py = fy(60) - p[1] * 14; s += `<circle cx="${px}" cy="${py}" r="6.5" fill="#fff" stroke="#5b6678"/><text x="${px}" y="${py + 3.5}" text-anchor="middle" font-size="9" fill="#5b6678">${p[2]}</text>`; });
+  const poly = pts => pts.map((p, i) => (i ? 'L' : 'M') + bx(p[1]).toFixed(1) + ' ' + fy(p[0]).toFixed(1)).join(' ');
+  if (R.cur) {
+    [-2, 2].forEach(k => { const a = aimSolve(R.W, R.stand + k); if (a && a.mn >= 1.5) s += `<path d="${poly(a.pts)}" fill="none" stroke="#111827" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 4"/>`; });
+    s += `<path d="${poly(R.cur.pts)}" fill="none" stroke="#D85A30" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const dot = (ft, b, label, dx, dy, anc) => `<circle cx="${bx(b)}" cy="${fy(ft)}" r="5" fill="#D85A30" stroke="#fff" stroke-width="1.5"/><text x="${bx(b) + dx}" y="${fy(ft) + dy}" text-anchor="${anc}" font-size="12" font-weight="700" fill="#111827" stroke="#fff" stroke-width="3" paint-order="stroke">${label}</text>`;
+    const sd = L ? 1 : -1, c = R.cur;
+    s += dot(0, R.stand, '시작 ' + R.stand, 0, -10, 'middle') + dot(15, c.pts[15][1], '타깃 ' + Math.round(c.arrow), -12 * sd, 4, sd > 0 ? 'end' : 'start');
+    if (!c.noBreak) s += dot(Math.round(c.dm), c.mn, '꺾임 ' + Math.round(c.mn), 12 * sd, 4, sd > 0 ? 'start' : 'end');
+  }
+  return `<svg viewBox="0 0 340 480" width="100%" role="img" aria-label="오일 지도 위의 추천 공 궤적">${s}</svg>`;
+}
+
+/* ============ 분석: 핀 공략 (남은 핀 1~1023가지를 핀 위치로 계산) ============ */
+const PIN_XY = { 1: [0, 0], 2: [-6, 10.39], 3: [6, 10.39], 4: [-12, 20.78], 5: [0, 20.78], 6: [12, 20.78], 7: [-18, 31.17], 8: [-6, 31.17], 9: [6, 31.17], 10: [18, 31.17] };
+const PIN_ROWS = [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]];
+const PIN_NEAR = (a, b) => Math.hypot(PIN_XY[a][0] - PIN_XY[b][0], PIN_XY[a][1] - PIN_XY[b][1]) < 12.5 || [[1, 5], [2, 8], [3, 9]].some(([f, g]) => (a === f && b === g) || (a === g && b === f));   // 서로 맞닿은 핀(간격 12인치)
+const PIN_ONE = { 1: 92, 2: 88, 3: 88, 4: 85, 5: 90, 6: 85, 7: 80, 8: 88, 9: 88, 10: 75 };   // 한 개 남았을 때 동호인 평균 성공률(%)
+const PIN_PRE = [['10', '10핀'], ['7', '7핀'], ['5', '5핀'], ['4,7', '4-7'], ['6,10', '6-10'], ['2,8', '2-8'], ['4,6', '4-6'], ['7,10', '7-10'], ['4,6,7,10', '4-6-7-10']];
+const PIN_NAME = { '7,10': '골포스트 (7-10 스플릿)', '4,6,7,10': '4-6-7-10 (큰 스플릿)', '4,6': '4-6 스플릿', '8,10': '8-10 스플릿', '7,9': '7-9 스플릿', '5,7': '5-7 스플릿', '5,10': '5-10 스플릿', '2,7': '2-7 (베이비 스플릿)', '3,10': '3-10 (베이비 스플릿)', '2,8': '2-8 (일렬)', '3,9': '3-9 (일렬)', '1,5': '1-5 (일렬)' };
+function pinCalc(set, L) {
+  const a = set.slice().sort((x, y) => x - y), n = a.length, k = a.join(',');
+  const mx = id => (L ? -1 : 1) * PIN_XY[id][0];   // 왼손이면 좌우를 뒤집어 계산
+  let D = 0; for (const i of a) for (const j of a) D = Math.max(D, Math.hypot(PIN_XY[i][0] - PIN_XY[j][0], PIN_XY[i][1] - PIN_XY[j][1]));
+  const seen = {}; let comp = 0;
+  for (const i of a) { if (seen[i]) continue; comp++; const st = [i]; seen[i] = 1; while (st.length) { const u = st.pop(); a.forEach(w => { if (!seen[w] && PIN_NEAR(u, w)) { seen[w] = 1; st.push(w); } }); } }
+  const split = !a.includes(1) && comp >= 2;
+  const sleeper = [[1, 5], [2, 8], [3, 9]].some(([f, b]) => a.includes(f) && a.includes(b));
+  let pct;
+  if (n === 1) pct = PIN_ONE[a[0]];
+  else if (split) pct = Math.round(Math.min(60, Math.max(2, 45 - (D - 20.8) * 2.76 - (n - 2) * 5)));
+  else pct = Math.round(Math.min(95, Math.max(3, 92 - 6 * (n - 1) - Math.max(0, D - 12) * 0.8 - (sleeper ? 6 : 0))));
+  const lv = pct >= 75 ? '쉬움' : pct >= 50 ? '보통' : pct >= 20 ? '어려움' : '매우 어려움';
+  // 맞출 핀: 가장 앞쪽 핀 (같은 줄이면 던지는 손 쪽 핀)
+  const miny = Math.min(...a.map(i => PIN_XY[i][1])), lead = a.filter(i => PIN_XY[i][1] === miny).sort((u, v) => mx(v) - mx(u) * 1)[0];
+  const lx = mx(lead), others = a.filter(i => i !== lead), ocx = others.length ? others.reduce((t, i) => t + mx(i), 0) / others.length : lx;
+  const start = Math.round(Math.min(34, Math.max(6, 20 + lx * 0.65 * (-1) * (-1))));   // 핀이 반대쪽에 있을수록 던지는 손 반대쪽에서 시작
+  const leadB = 20 - lx / 1.064;                       // 핀 위치를 보드로 (던지는 손 쪽 가터 = 1번)
+  const dir = others.length && Math.abs(ocx - lx) > 1 ? (ocx > lx ? -1 : 1) : 0;   // 다른 핀이 있는 쪽 반대편을 맞춰서 밀어 줌
+  const deck = leadB + dir * 1.5 * (-1);
+  const arrow = Math.round(start + (deck - start) * 0.25);
+  const side = dir === 0 ? '정면' : (dir * (L ? -1 : 1) < 0 ? '왼쪽' : '오른쪽');
+  return { k, n, pct, lv, split, sleeper, lead, start, arrow, deckF: deck, deck: Math.round(deck), side, name: PIN_NAME[k] || (n === 1 ? a[0] + '핀' : (split ? a.join('-') + ' 스플릿' : a.join('-'))), D };
+}
+
+function aimSolveT(W, s, T) {   // 서는 보드 s에서 핀 자리(보드 T)에 닿는 처음 방향을 이분법으로 찾기
+  let lo = -3, hi = 1.6; const f = m => aimSim(W, s, m).x60 - T;
+  if (f(lo) > 0 || f(hi) < 0) return null;
+  for (let i = 0; i < 28; i++) { const mid = (lo + hi) / 2; if (f(mid) > 0) hi = mid; else lo = mid; }
+  const m0 = (lo + hi) / 2, r = aimSim(W, s, m0); r.m0 = m0; r.s = s; r.noBreak = r.dm < 3 || W.A < 0;
+  r.ok = r.mn >= 2 && r.mx <= 38; return r;
+}
+const SPARE_RPM = 150;
+function pinTraj(R, r) {   // 내 프로필의 공으로 남은 핀에 닿는 라인 (추천 시작 근처에서 가장 자연스러운 것)
+  const W2 = aimWorld(R.P, '스트레이트', R.st, R.mph, SPARE_RPM, R.L);   // 스페어는 스페어 볼(곧게 가는 공)로 던지는 기준
+  let best = null;
+  for (let s = 5; s <= 35; s++) { const t = aimSolveT(W2, s, r.deckF); if (!t || !t.ok) continue; const c = Math.abs(s - r.start) + (t.noBreak ? 0 : Math.max(0, 30 - t.dm) * .1); if (!best || c < best.c) { best = t; best.c = c; } }
+  return best;
+}
+function pinSvg(R, r, T, set) {
+  const L = R.L, X0 = 36, BW = 262 / 39, Y0 = 440, Y1 = 64, PPF = (Y0 - Y1) / 60, W = 340;
+  const bx = b => L ? X0 + (b - .5) * BW : X0 + (39 - b + .5) * BW, fy = ft => Y0 - ft * PPF;
+  let o = `<svg viewBox="0 0 ${W} 470" width="100%" style="display:block"><rect x="${X0}" y="${Y1}" width="${39 * BW}" height="${Y0 - Y1}" fill="#F1EFE8" stroke="#B4B2A9" stroke-width=".5"/>`;
+  for (let b = 1; b < 39; b++) o += `<line x1="${X0 + b * BW}" y1="${Y1}" x2="${X0 + b * BW}" y2="${Y0}" stroke="#D3D1C7" stroke-width=".4"/>`;
+  [5, 10, 15, 20, 25, 30, 35].forEach(b => { o += `<text x="${bx(b)}" y="${Y0 + 14}" text-anchor="middle" font-size="9" fill="#888780">${b}</text>`; });
+  [[5, 11], [10, 13], [15, 15], [20, 16], [25, 15], [30, 13], [35, 11]].forEach(a => { o += `<path d="M${bx(a[0])} ${fy(a[1])} l-3 6 l6 0 z" fill="#888780"/>`; });
+  o += `<line x1="${X0}" y1="${fy(15)}" x2="${X0 + 39 * BW}" y2="${fy(15)}" stroke="#B4B2A9" stroke-width=".4" stroke-dasharray="3 3"/><text x="${X0 + 39 * BW + 6}" y="${fy(15) + 3}" font-size="9" fill="#888780">15ft</text>`;
+  const sb = T ? T.s : r.start, tf = r.deckF;
+  if (!T) o += `<path d="M${bx(r.start)} ${Y0} L${bx(tf)} ${fy(60)}" fill="none" stroke="#888780" stroke-width="2" stroke-dasharray="5 4"/>`;
+  if (T) o += `<path d="${T.pts.map((q, i) => (i ? 'L' : 'M') + bx(q[1]) + ' ' + fy(q[0])).join(' ')} L${bx(T.x60)} ${fy(60)}" fill="none" stroke="#378ADD" stroke-width="3" stroke-linecap="round"/>`;
+  const side = b => (L ? b > 20 : b < 20) ? 'end' : 'start', off = b => (L ? b > 20 : b < 20) ? -10 : 10;
+  o += `<circle cx="${bx(sb)}" cy="${Y0}" r="6" fill="#378ADD"/><text x="${bx(sb) + off(sb)}" y="${Y0 - 8}" text-anchor="${side(sb)}" font-size="11" fill="#185FA5" font-weight="500">서는 곳 ${sb}번</text>`;
+  if (T) { const ab = T.pts[15][1]; o += `<path d="M${bx(ab)} ${fy(15) - 8} l-6 12 l12 0 z" fill="#185FA5"/><text x="${bx(ab) + off(ab) * 1.2}" y="${fy(15) + 2}" text-anchor="${side(ab)}" font-size="11" fill="#185FA5" font-weight="500">타깃 ${Math.round(ab)}번</text>`;
+    if (!T.noBreak) o += `<text x="${bx(T.mn) + off(T.mn)}" y="${fy(T.dm)}" text-anchor="${side(T.mn)}" font-size="10" fill="#378ADD">꺾이는 곳 ${Math.round(T.mn)}번</text>`; }
+  for (let i = 1; i <= 10; i++) { const on = set.includes(i), pb = 20 - (L ? -1 : 1) * PIN_XY[i][0] / 1.064, x = bx(pb), y = fy(60) - PIN_XY[i][1] * .85 - 10;
+    o += `<circle cx="${x}" cy="${y}" r="${on ? 6.5 : 4}" fill="${on ? '#E24B4A' : 'none'}" stroke="${on ? '#A32D2D' : '#B4B2A9'}" stroke-width="${on ? 1 : .8}"/>${on ? `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9" fill="#fff" font-weight="500">${i}</text>` : ''}`; }
+  return o + '</svg>';
+}
+function pinTips(r, R) {
+  const t = [];
+  if (r.n === 1) t.push(`${r.lead}번 핀 하나라 곧게 정면으로 맞추면 돼요.`);
+  else t.push(r.side === '정면' ? `${r.lead}번 핀을 정면으로 맞추세요.` : `${r.lead}번 핀의 ${r.side} 가장자리를 맞춰서 남은 핀 쪽으로 밀어 주세요.`);
+  if (r.split) t.push('스플릿이라 핀이 벌어져 있어요. 앞 핀을 살짝만 스치게 맞추고, 세게 던지면 오히려 핀이 흩어져요.');
+  if (r.sleeper) t.push('핀 하나가 다른 핀 뒤에 숨어 있어요(슬리퍼). 앞 핀이 뒤 핀을 밀어 쓰러뜨리게 정면으로 보내세요.');
+  if (r.n >= 5) t.push('핀이 많이 남았어요. 가장 앞 핀부터 정확히 맞춰 한 번에 많이 쓰러뜨리는 게 우선이에요.');
+  t.push(`파란 선은 스페어 볼(스트레이트, 약 ${SPARE_RPM}RPM)로 던지는 기준이에요. 내 프로필의 투구 손·방식·구속(${R.kmh}km/h)과 선택한 오일 패턴을 반영했어요.`);
+  return t;
+}
+function vPin(R) {
+  const L = R.L, sel = Object.keys(S.pins || {}).filter(k => S.pins[k]).map(Number);
+  const key = sel.slice().sort((x, y) => x - y).join(',');
+  const rack = PIN_ROWS.map(rw => `<div style="display:flex;justify-content:center;gap:10px;margin-bottom:8px">${rw.map(n => { const on = sel.includes(n); return `<button data-act="pinsel" data-v="${n}" aria-label="${n}번 핀" style="width:44px;height:44px;border-radius:50%;padding:0;font-size:15px;font-weight:800;border:2px solid ${on ? '#c0392b' : 'var(--line)'};background:${on ? '#fbe9e7' : 'transparent'};color:${on ? '#c0392b' : 'var(--mut)'}">${n}</button>`; }).join('')}</div>`).join('');
+  const chips = PIN_PRE.map(([k, l]) => `<button data-act="pinpre" data-v="${k}" style="font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid ${key === k ? 'var(--navy)' : 'var(--line)'};background:${key === k ? 'var(--soft)' : 'transparent'};font-weight:${key === k ? 800 : 500}">${l}</button>`).join('');
+  let o = `<div class="card"><h2>핀 공략</h2><div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">남은 핀을 눌러 보세요. 서 있는 핀이 빨갛게 켜져요.</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${chips}</div>${rack}<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12.5px;color:var(--mut)">${sel.length ? '남은 핀: ' + sel.slice().sort((x, y) => x - y).join(', ') : '선택한 핀 없음'}</span><button class="b" data-act="pinclr" style="font-size:12.5px;padding:4px 10px">모두 지우기</button></div></div>`;
+  if (!sel.length) return o + '<div class="note" style="margin:8px 2px;text-align:center">남은 핀을 누르면 공략이 나와요.</div>';
+  if (sel.length === 10) return o + '<div class="note" style="margin:8px 2px;text-align:center">10개가 모두 서 있으면 첫 투구예요. 라인 분석을 보세요.</div>';
+  const r = pinCalc(sel, L), T = pinTraj(R, r), col = r.pct >= 75 ? '#1e8e4e' : r.pct >= 50 ? '#b7791f' : '#c0392b';
+  const rows = T ? [['서는 위치 (파울라인)', T.s + '번 보드'], ['타깃 (15ft 화살표)', Math.round(T.pts[15][1]) + '번 보드 근처'], ['꺾이는 지점', T.noBreak ? '꺾임 거의 없음' : Math.round(T.mn) + '번 보드 · 약 ' + Math.round(T.dm) + 'ft'], ['핀에 맞출 곳', `${r.lead}번 핀 ${r.side === '정면' ? '정면' : r.side + ' 가장자리'}`]] : [['서는 위치 (파울라인)', r.start + '번 보드'], ['타깃 (15ft 화살표)', r.arrow + '번 보드 근처'], ['핀에 맞출 곳', `${r.lead}번 핀 ${r.side === '정면' ? '정면' : r.side + ' 가장자리'}`]];
+  o += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">${h(r.name)}</h2><span style="font-size:13px;font-weight:800;color:${col};white-space:nowrap">${r.lv}</span></div>
+    <div style="margin:10px 0 4px;display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:12.5px;color:var(--mut)">성공률 (동호인 평균)</span><b style="font-size:22px;color:${col}">${r.pct}%</b></div>
+    <div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden"><div style="height:100%;width:${r.pct}%;background:${col}"></div></div>
+    <div style="margin-top:10px">${pinSvg(R, r, T, sel)}</div><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut)">${T ? '<span><i style="display:inline-block;width:14px;height:3px;background:#378ADD;vertical-align:middle"></i> 스페어 볼 추천 궤적</span>' : ''}<span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#E24B4A;vertical-align:middle"></i> 남은 핀</span></div>
+    ${T ? '' : '<div class="note" style="margin-top:8px">스페어 볼로도 이 핀에 닿는 라인을 계산하지 못했어요. 점선처럼 핀 쪽으로 곧게 보내세요.</div>'}
+    ${rows.map(([a, b]) => `<div style="padding:8px 0;border-top:1px solid var(--line);margin-top:8px"><div style="font-size:12.5px;color:var(--mut);font-weight:700">${a}</div><div style="font-size:17px;font-weight:800;margin-top:2px">${b}</div></div>`).join('')}
+    <div style="font-size:14px;line-height:1.6;margin-top:6px">${pinTips(r, R).map(t => `<div style="margin-bottom:6px">• ${t}</div>`).join('')}</div></div>
+    <div class="note" style="margin:8px 2px">${L ? '왼손' : '오른손'} 기준, 보드 번호는 던지는 손 쪽 가터를 1번으로 센 값이에요. 성공률은 일반 동호인 평균을 핀 배치로 어림한 값이라 사람마다 달라요.</div>`;
+  return o;
+}
+
+
+/* ============ 볼링 프로필: 이 폰(브라우저)에 저장 ============ */
+const PROF_KEY = 'aimProfileV1', PROF_FIELDS = ['aimHand', 'aimStyle', 'aimQ', 'aimKmh', 'aimRpm', 'aimRpmUnk', 'aimStandMode', 'aimStand', 'aimPat'];
+const LASTP_KEY = 'bowl_lastplayer';
+function lastPlayer() { try { return localStorage.getItem(LASTP_KEY) || ''; } catch (e) { return ''; } }
+function rememberPlayer(n) { try { if (n) localStorage.setItem(LASTP_KEY, n); } catch (e) {} }
+const LASTT_KEY = 'bowl_lasttrend';
+function lastTrend() { try { return localStorage.getItem(LASTT_KEY) || ''; } catch (e) { return ''; } }
+function rememberTrend(n) { try { if (n) localStorage.setItem(LASTT_KEY, n); } catch (e) {} }
+function profGet() { try { return JSON.parse(localStorage.getItem(PROF_KEY) || 'null'); } catch (e) { return null; } }
+function profNow() { const o = {}; PROF_FIELDS.forEach(k => { if (S[k] !== undefined) o[k] = S[k]; }); return o; }
+function profLoad() { const p = profGet(); if (!p) return; PROF_FIELDS.forEach(k => { if (p[k] !== undefined) S[k] = p[k]; }); }
+function profStatus() {
+  const p = profGet(); if (!p) return ['저장 안 됨', 'var(--mut)'];
+  const a = JSON.stringify(p), b = JSON.stringify(profNow());
+  return a === b ? ['이 폰에 저장됨', '#1e8e4e'] : ['저장 후 바뀜', '#b7791f'];
+}
+function profSave() { try { localStorage.setItem(PROF_KEY, JSON.stringify(profNow())); } catch (e) { alert('이 브라우저에서는 저장할 수 없어요. (사생활 보호 모드이거나 저장이 막혀 있어요)'); } }
+function profReset() { try { localStorage.removeItem(PROF_KEY); } catch (e) {} PROF_FIELDS.forEach(k => { delete S[k]; }); }
+function profBar() {
+  const st = profStatus(), saved = !!profGet();
+  return `<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><div style="display:flex;gap:8px"><button class="b pri" data-act="profsave" style="flex:1;padding:10px 0">${saved && st[0] === '이 폰에 저장됨' ? '저장됨 · 다시 저장' : '내 폰에 저장'}</button><button class="b" data-act="profreset" style="padding:10px 14px">초기화</button></div><div style="font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5">저장하면 앱을 껐다 켜도 이 폰에서는 그대로 유지돼요. 다른 폰에는 따로 저장해야 해요.</div></div>`;
+}
+
+function vAim() {
+  const R = aimCalc(), P = R.P, L = R.L, c = R.cur, rec = R.rec;
+  const lab = t => `<div style="font-size:12px;color:var(--mut);margin:12px 0 6px">${t}</div>`;
+  const radio = (k, v, label, cur, extra) => `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="${k}" data-bind="${k}" value="${v}" ${cur === v ? 'checked' : ''}>${label}${extra ? ` <span style="color:var(--mut)">— ${extra}</span>` : ''}</label>`;
+  const big = (id, txt) => `<b id="${id}" style="font-size:22px;color:var(--tx)">${txt}</b>`;
+  let patSel = `<select data-bind="aimPat" style="width:100%">${Object.entries(aimPatsAll()).map(([k, v]) => `<option value="${k}" ${(S.aimPat || 'anchus') === k ? 'selected' : ''}>${v.custom ? '내 패턴 · ' + v.name + ' · ' + v.len + 'ft' : v.name + (v.map ? ' · ' + v.sub.split(' ')[0] + ' ' + v.sub.split(' ')[1] : ' · ' + v.sub)}</option>`).join('')}</select>${patAdminHtml(P)}`;
+  let patInfo = '';
+  if (P.info) patInfo += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:10px;font-size:13px">${P.info.map(r => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span style="color:var(--mut)">${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>${P.ratio ? `<div class="note" style="margin-top:8px">${P.ratio}</div>` : ''}`;
+  else patInfo += '<div class="note" style="margin-top:8px">일반 하우스 패턴은 길이만 알고 있어서 오일 지도는 단순하게 그려요.</div>';
+  const prof = `${L ? '왼손' : '오른손'} · ${R.st} · ${R.q} · ${R.kmh}km/h · ${R.unk ? '약 ' : ''}${R.rpm}RPM · ${R.man ? '내 위치 ' + R.stand + '번' : '자동 추천'}`, open = !!S.aimProfOpen;
+  let o = `<div class="card"><h2 data-act="aimprof" style="cursor:pointer">나의 볼링 프로필 ${open ? '▲' : '▼'}<span style="float:right;font-size:12px;font-weight:400;color:${profStatus()[1]}">${profStatus()[0]}</span></h2>` + (open ? '' : `<div data-act="aimprof" style="cursor:pointer;font-size:14px;line-height:1.6">${prof}<div style="font-size:12px;color:var(--mut);margin-top:2px">눌러서 펼치기</div></div>`) + (open ? `
+    ${lab('투구 손').replace('margin:12px 0 6px', 'margin:0 0 6px')}<div style="display:flex;gap:18px">${radio('aimHand', 'R', '오른손', L ? 'L' : 'R')}${radio('aimHand', 'L', '왼손', L ? 'L' : 'R')}</div>
+    ${lab('투구 방식')}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${Object.keys(AIM_HM).map(k => `<button class="b" style="${R.st === k ? 'background:var(--soft);font-weight:800;border-color:var(--navy)' : ''}" data-act="aimset" data-k="aimStyle" data-v="${k}">${k}<br><span style="font-size:11px;font-weight:400;color:var(--mut)">${{ 원핸드: "엄지 사용", 덤리스: "엄지 미사용", 투핸드: "양손" }[k]}</span></button>`).join('')}</div>
+    ${lab('공 움직임 (평소 공이 가는 모양)')}<div style="display:flex;flex-direction:column;gap:8px">${Object.entries(AIM_Q).map(([k, v]) => radio('aimQ', k, k, R.q, v.t)).join('')}</div>
+    ${lab('볼 구속')}<div style="display:flex;justify-content:flex-end">${big('aimKv', R.kmh + ' km/h')}</div><input type="range" min="15" max="40" step="1" value="${R.kmh}" data-bind="aimKmh" style="width:100%;padding:0" oninput="document.getElementById('aimKv').textContent=this.value+' km/h'">
+    ${lab('볼 회전수')}<div style="display:flex;justify-content:flex-end">${big('aimRv', (R.unk ? '약 ' : '') + R.rpm + ' RPM')}</div><input type="range" min="100" max="600" step="10" value="${R.rpm}" data-bind="aimRpm" ${R.unk ? 'disabled' : ''} style="width:100%;padding:0" oninput="document.getElementById('aimRv').textContent=this.value+' RPM'">
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut);margin-top:6px"><input type="checkbox" data-act="aimunk" ${R.unk ? 'checked' : ''}>모름 (공 움직임과 투구 방식으로 추정)</label>
+    <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:2px">${lab('릴리즈(시작) 위치')}<div style="display:flex;gap:18px">${radio('aimStandMode', 'auto', '자동 추천', R.man ? 'manual' : 'auto')}${radio('aimStandMode', 'manual', '내 위치 입력', R.man ? 'manual' : 'auto')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:13px;color:var(--mut)"><span>파울라인에서 서는 보드</span>${big('aimSv', R.stand + '번 보드')}</div><input type="range" min="5" max="35" step="1" value="${R.stand}" data-bind="aimStand" ${R.man ? '' : 'disabled'} style="width:100%;padding:0" oninput="document.getElementById('aimSv').textContent=this.value+'번 보드'"></div>` : '') + (open ? profBar() : '') + '</div>';
+  o += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px">${[['line', '라인 분석'], ['pin', '핀 공략']].map(([k, l]) => `<button class="b" data-act="aimview" data-v="${k}" style="padding:10px 0;font-size:15px;${(S.aimView || 'line') === k ? 'background:var(--soft);font-weight:800;border-color:var(--navy)' : ''}">${l}</button>`).join('')}</div>`;
+  if (S.aimView === 'pin') return o + vPin(R);
+  o += `<div class="card"><h2>오일 지도와 추천 궤적</h2>${patSel}${patInfo}<div style="margin-top:10px">${aimSvg(R)}</div><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:4px"><span><i style="display:inline-block;width:10px;height:10px;background:#378ADD;border-radius:2px;margin-right:4px"></i>오일 두꺼움</span><span><i style="display:inline-block;width:10px;height:10px;background:#378ADD;opacity:.15;border-radius:2px;margin-right:4px"></i>오일 얇음</span><span><i style="display:inline-block;width:14px;height:3px;background:#D85A30;margin-right:4px;vertical-align:middle"></i>추천 궤적</span><span><i style="display:inline-block;width:14px;border-top:2px dashed #111827;margin-right:4px;vertical-align:middle"></i>2보드 옮긴 경우</span></div></div>`;
+  const ang = c ? Math.atan(c.v60 * 1.064 / 12) * 180 / Math.PI : 0;
+  let adv, msg;
+  if (!rec) { adv = `이 훅 세기(${R.q}, ${R.rpm}RPM, ${R.kmh}km/h)로는 이 패턴에서 포켓에 닿는 라인을 찾지 못했어요. 더 매끈한 표면의 공이나 회전을 줄이는 쪽을 보세요.`; msg = ''; }
+  else if (R.man) adv = R.ok ? `내 위치(${R.stand}번)는 포켓에 닿는 위치예요. ${R.q} 움직임의 추천은 ${rec.s}번에서 시작해 ${Math.round(rec.arrow)}번을 보는 라인이에요.` : `내 위치(${R.stand}번)에서는 ${R.q} 구질로 포켓에 닿기 어려워요 (${c ? (c.mn < 3 ? '공이 가터로 나가요' : c.v60 < .2 ? '각도가 너무 작아요' : '꺾임이 너무 급해요') : '포켓에 닿는 방향이 없어요'}). ${R.lo}~${R.hi}번에서 서면 가능하고, 추천은 ${rec.s}번이에요.`;
+  else adv = `${R.q} 움직임 추천: ${rec.s}번에서 시작해 ${Math.round(rec.arrow)}번 보드를 보세요. ${rec.noBreak ? '거의 직선으로 포켓을 향해요.' : `${Math.round(rec.dm)}ft 부근 ${Math.round(rec.mn)}번 보드에서 안쪽으로 말려 들어와요.`}`;
+  const rows = c ? [['시작 위치 (파울라인)', (R.man ? '내 위치 ' : '') + R.stand + '번 보드'], ['타깃 (15ft 화살표)', (Math.round(c.arrow) - 1) + '~' + (Math.round(c.arrow) + 1) + '번 보드'], ['꺾이는 지점', c.noBreak ? '꺾임 없음 · 거의 직선' : Math.round(c.mn) + '번 보드 · 약 ' + Math.round(c.dm) + 'ft'], ['포켓 진입', '17번 (1-3 사이) · 진입 각도 약 ' + ang.toFixed(1) + '° (추정)'], ['31법칙 참고 (케겔·PBA 교재)', '패턴 ' + R.len + 'ft − 31 = ' + (R.len - 31) + '번 보드 부근이 기준 탈출 지점 (보통 훅 기준, 이 앱 계산과 비교용)'], ['추천 공 성향', R.ball]] : [['추천 공 성향', R.ball]];
+  const g = [10, 15, 20, 25, 30].map(v => { const a = aimSolve(R.W, v); return [v, a && a.ok ? Math.round(a.arrow) : null]; });
+  o += `<div class="card"><h2>공략 결과</h2><div class="chips" style="margin-bottom:10px"><span class="chip g">${R.bn}</span><span class="chip">${R.q} · ${R.st}</span><span class="chip">RPM÷mph ${(R.rpm / R.mph).toFixed(1)}</span>${R.ok ? '<span class="chip b">포켓 도달 가능</span>' : '<span class="chip" style="background:#fff3cd;color:var(--warn)">포켓 불안</span>'}</div>
+    ${rows.map(([a, b]) => `<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="font-size:12.5px;color:var(--mut);font-weight:700">${a}</div><div style="font-size:17px;font-weight:800;margin-top:2px">${b}</div></div>`).join('')}
+    ${c ? `<div style="font-size:15px;font-weight:700;margin:10px 0 6px;line-height:1.55">${R.stand}번 보드에서 던질 때는 ${Math.round(c.arrow)}번 보드를 보고 보내세요. ${c.noBreak ? '공이 거의 직선으로 포켓을 향해 가요.' : `공이 가터 쪽으로 ${Math.round(R.stand - c.mn)}보드 나가다가 ${Math.round(c.dm)}ft 부근 ${Math.round(c.mn)}번 보드에서 안쪽으로 말려 들어와요.`}</div>` : ''}
+    <div style="font-size:14px;color:var(--blue);line-height:1.55;margin-top:6px">${adv}</div>
+    ${lab('공 움직임별 추천 라인 (지금 구속·패턴 기준)')}<table style="text-align:center"><tr style="color:var(--mut)"><td style="text-align:left">움직임</td><td>시작</td><td>타깃</td><td>꺾임</td></tr>${R.byQ.map(x => `<tr style="${x.q === R.q ? 'background:var(--zebra);font-weight:800' : ''}"><td style="text-align:left">${x.q}</td>${x.rec ? `<td>${x.rec.s}번</td><td>${Math.round(x.rec.arrow)}번</td><td>${x.rec.noBreak ? '직선' : Math.round(x.rec.mn) + '번'}</td>` : '<td colspan="3" style="color:#9aa5b8">라인 없음</td>'}</tr>`).join('')}</table>
+    ${lab('시작 위치별 타깃 (포켓 도달 기준)')}<table style="text-align:center"><tr style="color:var(--mut)"><td style="text-align:left">시작</td>${g.map(x => `<td>${x[0]}번</td>`).join('')}</tr><tr><td style="text-align:left;color:var(--mut)">타깃</td>${g.map(x => `<td style="font-weight:800;${x[1] != null ? '' : 'color:#9aa5b8'}">${x[1] != null ? x[1] + '번' : '—'}</td>`).join('')}</tr></table>
+    <div class="note" style="margin-top:8px">— 는 그 위치에서 포켓까지 도달하기 어려운 경우예요. 보드 번호는 던지는 손 쪽 가터를 1번으로 센 값이에요. 점선은 시작 위치를 2보드 옮겼을 때의 궤적이에요.</div></div>`;
+  o += ytCard(R, P);
+  const FD = { pocket: ['포켓에 맞음', 0, '', '그대로 유지', '포켓에 맞았어요. 같은 라인으로 몇 개 더 던져 보세요.'], late: ['오른쪽으로 빠짐', -2, '늦게 꺾임', '바깥쪽으로 2보드', '공이 늦게 꺾였어요. 오일이 얇은 바깥쪽으로 옮기면 더 일찍 잡혀요. 구속을 1~2km/h 줄이는 것도 방법이에요.'], early: ['왼쪽으로 넘어감', 2, '일찍 꺾임', '안쪽으로 2보드', '공이 일찍 꺾였어요. 오일이 많은 안쪽으로 옮기면 더 멀리 가요. 한 단계 매끈한 공도 방법이에요.'], gutter: ['가터 쪽으로 나감', 4, '끝까지 미끄러짐', '안쪽으로 4보드', '오일이 많은 곳에서 힘이 빠졌어요. 시작과 타깃을 안쪽으로 4보드 옮기거나 더 거친 공을 써 보세요.'] };
+  const fk = FD[S.aimFirst] ? S.aimFirst : '', fd = FD[fk], ns = fd ? aimClamp(R.stand + fd[1], 5, 35) : 0, nc = fd ? aimSolve(R.W, ns) : null;
+  o += `<div class="card"><h2>첫 투구 후 라인 보정</h2><div style="font-size:13px;color:var(--mut);margin-bottom:6px">첫 투구는 어디에 맞았나요? (${R.stand}번에서 던졌다고 보고 계산해요)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.entries(FD).map(([k, f]) => `<button class="b" style="padding:10px 4px;${fk === k ? 'background:var(--soft);font-weight:800;border-color:var(--navy)' : ''}" data-act="aimfirst" data-v="${k}">${f[0]}${f[2] ? `<br><span style="font-size:11px;font-weight:400;color:var(--mut)">${f[2]}</span>` : ''}</button>`).join('')}</div>`;
+  if (fd) o += `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><div style="font-size:17px;font-weight:800">${fd[3]}</div>${fd[1] ? `<div style="font-size:15px;margin:6px 0">시작 ${R.stand} → <b>${ns}번</b> · 타깃 ${c ? Math.round(c.arrow) : '-'} → <b>${nc ? Math.round(nc.arrow) : '계산 불가'}${nc ? '번' : ''}</b></div>` : ''}<div style="font-size:13.5px;color:var(--mut);line-height:1.6">${fd[4]}${fd[1] && !(nc && nc.ok) ? ' (옮긴 위치에서는 포켓에 닿기 어려울 수 있어요. 구속·공도 함께 조정해 보세요.)' : ''}</div>${fd[1] ? `<button class="b pri" style="width:100%;margin-top:10px" data-act="aimapply" data-v="${ns}">이 위치로 지도 다시 그리기</button>` : ''}</div>`;
+  o += '</div>';
+  o += `<div class="card"><h2>조정 가이드</h2><div style="font-size:14.5px;line-height:1.6">${R.tips.map(t => `<div style="margin-bottom:8px">• ${t}</div>`).join('')}</div></div>`;
+  return o + '<div class="note" style="margin:8px 2px">오일 지도와 공 움직임·구속·회전수로 공이 굴러가는 걸 계산한 출발점이에요. 볼링장 오일 상태와 공에 따라 달라지니, 몇 프레임 던져 보고 조정 가이드대로 옮겨 보세요.</div>';
+}
+const TABS = [['sum', '통합요약'], ['player', '개인전적'], ['mvp', '시즌MVP'], ['matches', '경기등록'], ['team', '팀짜기'], ['lane', '분석'], ['game', '미니게임']];
+function fitGame() { const f = document.getElementById('gframe'), n = document.getElementById('nav'); if (f && n) f.style.height = Math.max(300, n.getBoundingClientRect().top - f.getBoundingClientRect().top) + 'px'; }   // 헤더~하단탭 사이에 딱 맞춤(아이폰 노치·홈바 포함)
+addEventListener('resize', fitGame);
+function vGame() { setTimeout(fitGame, 0); return '<iframe id="gframe" src="game3d.html?b=' + Date.now() + '" style="display:block;width:100%;height:60vh;border:0;background:#071226"></iframe>'; }
+function render() {
+  if (!S.owner && S.tab === 'matches') { S.tab = 'sum'; S.draft = null; S.open = null; }   // 경기등록은 관리자 모드에서만
+  document.getElementById('app').classList.toggle('gm', S.tab === 'game');
+  const v = { sum: vSum, player: vPlayer, mvp: vMvp, matches: vMatches, team: vTeam, lane: vLane, game: vGame }[S.tab];
+  if (!(S.tab === 'game' && document.getElementById('gframe'))) document.getElementById('app').innerHTML = v();   // 게임 중에는 다시 그리지 않음(자동 동기화로 게임이 초기화되는 것 방지)
+  document.getElementById('nav').innerHTML = TABS.filter(([k]) => k !== 'matches' || S.owner).map(([k, l]) => `<button class="${S.tab == k ? 'on' : ''}" data-act="tab" data-v="${k}">${l}</button>`).join('');
+  const own = document.getElementById('own');
+  own.textContent = (S.owner ? '관리자' : '보기 전용') + ' · ' + syncState; own.className = 'badge' + (S.owner ? ' on' : '');
+  document.getElementById('lock').textContent = S.owner ? '🔓' : '🔒';
+  document.getElementById('modal').innerHTML = vModal();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act, v = t.dataset.v;
+  if (a === 'tab') { S.tab = v; S.player = null; S.trendPl = null; scrollTo(0, 0); }   // 탭을 열 때마다 순위 1위 선수로 시작
+  else if (a === 'awtoggle') S.awOpen[v] = !S.awOpen[v];
+  else if (a === 'mvptoggle') S.mvpOpen = S.mvpOpen === false;
+  else if (a === 'mvppl') { const on = S.mvpPl[v] != null ? S.mvpPl[v] : document.querySelector('.pl.first') && document.querySelector('.pl.first').dataset.v === v; S.mvpPl[v] = !on; }
+  else if (a === 'aimset') { S[t.dataset.k] = v; }
+  else if (a === 'aimunk') { S.aimRpmUnk = !S.aimRpmUnk; }
+  else if (a === 'aimview') { S.aimView = v; }
+  else if (a === 'pinsel') { S.pins = S.pins || {}; S.pins[v] = !S.pins[v]; }
+  else if (a === 'pinpre') { S.pins = {}; v.split(',').forEach(x => { S.pins[x] = true; }); }
+  else if (a === 'pinclr') { S.pins = {}; }
+  else if (a === 'profsave') { profSave(); }
+  else if (a === 'profreset') { profReset(); }
+  else if (a === 'aimprof') { S.aimProfOpen = !S.aimProfOpen; }
+  else if (a === 'patadd') { S.patForm = { step: 'pick' }; }
+  else if (a === 'patcancel') { S.patForm = null; }
+  else if (a === 'patsave') return patSave();
+  else if (a === 'patedit') { const c = (DB.patterns || []).find(x => 'c_' + x.id === S.aimPat); if (!c) return; S.patForm = { step: 'edit', id: c.id, d: { name: c.name, len: c.len, ratio: c.ratio || '', fwd: (c.fwd || []).map(r => r.slice()), rev: (c.rev || []).map(r => r.slice()), info: c.info || [] } }; }
+  else if (a === 'patdel') { const c = (DB.patterns || []).find(x => 'c_' + x.id === S.aimPat); if (!c) return; if (!confirm(`'${c.name}' 패턴을 삭제할까요? 모두에게서 사라져요.`)) return; return patDelete(c.id); }
+  else if (a === 'patrowadd') { S.patForm.d[v].push([0, 0, 0, 0, 0, 0]); }
+  else if (a === 'patrowdel') { const [kk, ii] = v.split('.'); S.patForm.d[kk].splice(+ii, 1); }
+  else if (a === 'ytplay') { S.ytOpen = S.ytOpen === v ? null : v; }
+  else if (a === 'aimfirst') { S.aimFirst = S.aimFirst === v ? '' : v; }
+  else if (a === 'aimapply') { S.aimStandMode = 'manual'; S.aimStand = +v; S.aimFirst = ''; }
+  else if (a === 'goplayer') { S.player = v; rememberPlayer(v); S.tab = 'player'; }
+  else if (a === 'openmatch') { S.open = S.open === v ? null : v; S.tab = 'matches'; }
+  else if (a === 'plan') S.plan = +v;
+  else if (a === 'seasonadd') {
+    const el = document.getElementById('newSeason'), d = el && el.value, st = seasonStarts();
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d || '')) return alert('새 시즌 시작일을 고르세요.');
+    if (d <= st[st.length - 1]) return alert(`시작일은 ${st[st.length - 1]}보다 늦어야 해요.`);
+    if (!confirm(`Season ${latestSeason() + 1}을(를) ${d}부터 시작할까요?`)) return;
+    S.newSeason = ''; return seasonSave([...st, d]);
+  }
+  else if (a === 'cardtoggle') S.openCard = S.openCard === v ? null : v;
+  else if (a === 'rsseason') { S.rsSeason = +v; S.rsPick = ''; }
+  else if (a === 'rsadd') {
+    const s = +(S.rsSeason || latestSeason()), R = seasonRoster(s);
+    let n = S.rsPick === '__new' ? ((document.getElementById('rsNew') || {}).value || '').replace(/\s+/g, ' ').trim() : (S.rsPick || '');
+    if (!n) return alert(S.rsPick === '__new' ? '선수 이름을 입력하세요.' : '추가할 선수를 고르세요.');
+    if (n === '게스트') return alert('게스트는 선수로 등록할 수 없어요.');
+    if (n.length > 20) return alert('선수 이름은 20자까지예요.');
+    if (R.list.includes(n)) return alert('이미 이 시즌에 있는 선수예요.');
+    S.rsPick = '';
+    return rosterSave(s, [...R.list, n].sort(), R.norank, { players: [...new Set([...(DB.players || []), n])], hidden: (DB.hidden || []).filter(x => x !== n) });
+  }
+  else if (a === 'rsdel') {
+    const s = +(S.rsSeason || latestSeason()), R = seasonRoster(s);
+    if (!confirm(`${v} 선수를 삭제할까요?\nSeason ${s} 선수 목록에서 빠지고, 이 시즌 순위표·시즌 MVP·팀짜기에서도 안 나와요. 경기 기록과 시트는 지워지지 않고, 다시 추가하면 돌아와요.`)) return;
+    return rosterSave(s, R.list.filter(x => x !== v), R.norank.filter(x => x !== v));
+  }
+  else if (a === 'rsrank') {
+    const s = +(S.rsSeason || latestSeason()), R = seasonRoster(s);
+    return rosterSave(s, R.list, R.norank.includes(v) ? R.norank.filter(x => x !== v) : [...R.norank, v]);
+  }
+  else if (a === 'seasondel') {
+    const st = seasonStarts(); if (st.length < 2) return;
+    if (!confirm(`Season ${latestSeason()}을(를) 삭제할까요? ${st[st.length - 1]} 이후 경기는 Season ${latestSeason() - 1}로 돌아가요.`)) return;
+    return seasonSave(st.slice(0, -1));
+  }
+  else if (a === 'pmatch') { S.pOpen = S.pOpen === v ? null : v; S.pGame = null; }
+  else if (a === 'pgame') S.pGame = +v;
+  else if (a === 'togscore') { const d = S.draft; S.scoreOpen = !(S.scoreOpen != null ? S.scoreOpen : d.rows.some(r => r.scores.some(hasScore))); }
+  else if (a === 'newmatch') { S.draft = newDraft(); S.photo = null; S.scoreOpen = null; }
+  else if (a === 'editmatch') { S.draft = newDraft(DB.matches.find(m => m.id === v)); S.photo = null; S.scoreOpen = null; }
+  else if (a === 'cancel') { S.draft = null; S.photo = null; S.scoreOpen = null; }
+  else if (a === 'phretry') return photoRetryClick(+v);
+  else if (a === 'phsame') { const P = S.photo, G = P.games.find(x => x.id === +v), g0 = Math.min(...P.games.map(x => x.g)), B = P.games.find(x => x.g === g0); if (G && B && G !== B && !P.busy) { B.rows.forEach((r, ri) => { if (r.player && G.rows[ri] && !G.rows[ri].saved) P.manual[G.id + '.' + ri] = r.player; }); photoAssign(); } }
+  else if (a === 'phdel') { const P = S.photo; if (P.busy) return; P.games = P.games.filter(G => G.id !== +v); Object.keys(P.manual).forEach(k => { if (k.startsWith(v + '.')) delete P.manual[k]; }); photoAssign(); }
+  else if (a === 'delrow') S.draft.rows.splice(+v, 1);
+  else if (a === 'addrow') { const n = document.getElementById('addp').value; if (!n) return; S.draft.rows.push({ player: n, team: S.draft.rows.at(-1)?.team || 'A', scores: [], hdcp: '' }); }
+  else if (a === 'savematch') return saveMatch();
+  else if (a === 'delmatch') return deleteMatch();
+  render();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (S.photo && S.draft) {
+    const P = S.photo;
+    if (t.dataset.phPick !== undefined) { if (t.value) P.manual[t.dataset.phPick] = t.value; else delete P.manual[t.dataset.phPick]; photoAssign(); return render(); }
+    if (t.dataset.phF !== undefined) { const [id, i, k] = t.dataset.phF.split('.').map(Number), G = P.games.find(x => x.id === id); if (G) { G.rows[i].f[k] = t.value.toUpperCase().split(' ').join(''); photoAssign(); } return render(); }
+    if (t.dataset.phFile !== undefined) { const fs = t.files ? [...t.files] : []; t.value = ''; if (fs.length) photoReadAll(fs, +t.dataset.phFile); return; }
+    if (t.dataset.phRedo !== undefined) { const f = t.files && t.files[0]; const id = +t.dataset.phRedo; t.value = ''; if (f) photoRedo(id, f); return; }
+  }
+  if (t.dataset.bind) {
+    const b = t.dataset.bind;
+    if (b === 'sel') t.checked ? S.sel.add(t.value) : S.sel.delete(t.value);
+    else { S[b] = t.value; if (b === 'player') rememberPlayer(t.value); if (b === 'trendPl') rememberTrend(t.value); if (b === 'season') { S.seasonTouched = true; S.player = null; S.trendPl = null; } }
+    S.plan = 0; render();
+  } else if (t.dataset.f) {
+    setPath(S.draft, t.dataset.f, t.dataset.f === 'games' ? +t.value : t.value);
+    if (t.dataset.re) render();
+  }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.dataset.f && t.tagName === 'INPUT') setPath(S.draft, t.dataset.f, t.value); });
+
+/* 관리자 잠금. 서버 모드: PIN은 서버가 검사하고 앱은 메모리에만 들고 있음(앱을 닫으면 다시 입력). 체험 모드: 기기 내 PIN */
+document.getElementById('sync').onclick = () => refresh();
+document.getElementById('lock').onclick = async () => {
+  if (S.owner) { S.owner = false; ADMIN_PIN = ''; return render(); }
+  if (REMOTE) {
+    const x = prompt('관리자 PIN'); if (!x) return;
+    ADMIN_PIN = x;
+    try { await api({ action: 'ping' }); S.owner = true; } catch (e) { ADMIN_PIN = ''; alert(e.message); }
+    return render();
+  }
+  let pin = localStorage.getItem('bowl_pin');
+  if (!pin) { pin = prompt('처음 사용: 관리자 PIN(숫자 4자리 이상)을 정하세요'); if (!pin) return; localStorage.setItem('bowl_pin', pin); S.owner = true; return render(); }
+  const x = prompt('관리자 PIN'); if (x === pin) { S.owner = true; render(); } else if (x != null) alert('PIN이 맞지 않습니다.');
+};
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+profLoad();
+render();
+refresh(true);
+</script>
+</body>
+</html>
