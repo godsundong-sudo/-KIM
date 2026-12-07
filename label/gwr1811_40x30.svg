@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="30mm" viewBox="0 0 40 30" font-family="Pretendard, 'Noto Sans KR', Arial, sans-serif">
+<!-- 40x30mm, 단위 = mm. 흰 배경 + 검정 (열전사) -->
+<rect width="40" height="30" fill="#fff"/>
+<rect x="0.4" y="0.4" width="39.2" height="29.2" rx="1.2" fill="none" stroke="#000" stroke-width="0.15"/>
+<g fill="#000"><path d="M2.6 1.4H4.2L3.5 2.3H2.3Z"/><path d="M1.7 2.6H3.1L2.4 3.5H1.7Z"/></g>
+<line x1="4.8" y1="1.5" x2="4.8" y2="3.5" stroke="#000" stroke-width="0.1"/>
+<text x="5.5" y="3.1" font-size="1.55" font-weight="700">SUNG SAN SENSOR</text>
+<text x="38.5" y="3" font-size="1" font-style="italic" text-anchor="end">Thinking Sensor</text>
+<text x="1.5" y="6.7" font-size="3" font-weight="700">GWR-1811</text>
+<text x="17.5" y="6.4" font-size="1.05">Guided Wave Radar Level Transmitter</text>
+<line x1="1.4" y1="7.6" x2="38.6" y2="7.6" stroke="#000" stroke-width="0.1"/>
+<g font-size="1">
+<g><text x="1.5" y="9.4">Order code:</text><text x="1.5" y="10.85">Ser. no.:</text><text x="1.5" y="12.3">Supply:</text><text x="1.5" y="13.75">Output:</text><text x="1.5" y="15.2">Probe length:</text><text x="1.5" y="16.65">Range:</text></g>
+<g font-weight="700"><text x="8.8" y="9.4">GWR1811-[ ]</text><text x="8.8" y="10.85">[ ]</text><text x="8.8" y="12.3">12...36 V DC</text><text x="8.8" y="13.75">4...20 mA / HART</text><text x="8.8" y="15.2">[ ] mm</text><text x="8.8" y="16.65">[ ] m</text></g>
+<g><text x="21" y="9.4">Ambient Ta:</text><text x="21" y="10.85">Enclosure:</text><text x="21" y="12.3">Cable entry:</text><text x="21" y="13.75">FW / HW:</text><text x="21" y="15.2">Ex:</text><text x="21" y="16.65">Ex cert.:</text></g>
+<g font-weight="700" font-size="0.95"><text x="27.4" y="9.4">[ ]...[ ] °C</text><text x="27.4" y="10.85">[IP]</text><text x="27.4" y="12.3">[ ]</text><text x="27.4" y="13.75">[ ] / [ ]</text><text x="27.4" y="15.2">[ 방폭 기호 ]</text><text x="27.4" y="16.65">[ KCs 인증번호 ]</text></g>
+</g>
+<line x1="1.4" y1="17.8" x2="38.6" y2="17.8" stroke="#000" stroke-width="0.1"/>
+<g fill="none" stroke="#000" stroke-width="0.1" stroke-dasharray="0.4 0.3"><rect x="1.5" y="19.3" width="3" height="3.2" rx="0.4"/><rect x="5" y="19.3" width="3" height="3.2" rx="0.4"/><rect x="8.5" y="19.3" width="3" height="3.2" rx="0.4"/></g>
+<g font-size="1.15" font-weight="700" text-anchor="middle"><text x="3" y="21.4">CE</text><text x="6.5" y="21.4">KC</text><text x="10" y="21.4">KCs</text></g>
+<line x1="12.6" y1="19" x2="12.6" y2="28.2" stroke="#000" stroke-width="0.1"/>
+<text x="13.5" y="20.2" font-size="0.9">ISO 9001 / 14001 / 45001</text>
+<text x="13.5" y="22.3" font-size="1.2" font-weight="700">Sungsan Sensor Co., Ltd.</text>
+<text x="13.5" y="24.3" font-size="1">Made in Korea</text>
+<text x="13.5" y="26.3" font-size="1">Date:</text><text x="16.3" y="26.3" font-size="1" font-weight="700">YYYY-MM</text>
+<rect x="31.5" y="19.5" width="7" height="7" fill="#fff" stroke="#000" stroke-width="0.1"/>
+<text x="35" y="23.2" font-size="1" text-anchor="middle">QR</text>
+</svg>
